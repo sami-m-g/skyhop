@@ -1,0 +1,675 @@
+{
+ "texture": "res://assets/art/ui/ui.png",
+ "frame_size": [
+  24,
+  24
+ ],
+ "animations": {
+  "ui_panel": {
+   "frames": [
+    0
+   ],
+   "fps": 0,
+   "loop": false,
+   "offset": [
+    0,
+    0
+   ],
+   "patch_margin": [
+    8,
+    8,
+    8,
+    8
+   ]
+  },
+  "ui_panel_gold": {
+   "frames": [
+    1
+   ],
+   "fps": 0,
+   "loop": false,
+   "offset": [
+    0,
+    0
+   ],
+   "patch_margin": [
+    8,
+    8,
+    8,
+    8
+   ]
+  },
+  "ui_hud_plate": {
+   "frames": [
+    2
+   ],
+   "fps": 0,
+   "loop": false,
+   "offset": [
+    0,
+    0
+   ],
+   "patch_margin": [
+    4,
+    4,
+    4,
+    4
+   ]
+  },
+  "ui_inset": {
+   "frames": [
+    3
+   ],
+   "fps": 0,
+   "loop": false,
+   "offset": [
+    0,
+    0
+   ],
+   "patch_margin": [
+    4,
+    4,
+    4,
+    4
+   ]
+  },
+  "ui_card": {
+   "frames": [
+    4
+   ],
+   "fps": 0,
+   "loop": false,
+   "offset": [
+    0,
+    0
+   ],
+   "patch_margin": [
+    6,
+    6,
+    6,
+    7
+   ]
+  },
+  "ui_card_hover": {
+   "frames": [
+    5
+   ],
+   "fps": 0,
+   "loop": false,
+   "offset": [
+    0,
+    0
+   ],
+   "patch_margin": [
+    6,
+    6,
+    6,
+    7
+   ]
+  },
+  "ui_card_disabled": {
+   "frames": [
+    6
+   ],
+   "fps": 0,
+   "loop": false,
+   "offset": [
+    0,
+    0
+   ],
+   "patch_margin": [
+    6,
+    6,
+    6,
+    7
+   ]
+  },
+  "ui_tab_selected": {
+   "frames": [
+    0
+   ],
+   "fps": 0,
+   "loop": false,
+   "offset": [
+    0,
+    0
+   ],
+   "texture": "res://assets/art/ui/ui_tabs.png",
+   "frame_size": [
+    24,
+    16
+   ],
+   "patch_margin": [
+    6,
+    5,
+    6,
+    3
+   ]
+  },
+  "ui_tab": {
+   "frames": [
+    1
+   ],
+   "fps": 0,
+   "loop": false,
+   "offset": [
+    0,
+    0
+   ],
+   "texture": "res://assets/art/ui/ui_tabs.png",
+   "frame_size": [
+    24,
+    16
+   ],
+   "patch_margin": [
+    6,
+    5,
+    6,
+    3
+   ]
+  },
+  "ui_tab_hover": {
+   "frames": [
+    2
+   ],
+   "fps": 0,
+   "loop": false,
+   "offset": [
+    0,
+    0
+   ],
+   "texture": "res://assets/art/ui/ui_tabs.png",
+   "frame_size": [
+    24,
+    16
+   ],
+   "patch_margin": [
+    6,
+    5,
+    6,
+    3
+   ]
+  },
+  "ui_button": {
+   "frames": [
+    0
+   ],
+   "fps": 0,
+   "loop": false,
+   "offset": [
+    0,
+    0
+   ],
+   "texture": "res://assets/art/ui/ui_buttons.png",
+   "frame_size": [
+    24,
+    16
+   ],
+   "patch_margin": [
+    6,
+    4,
+    6,
+    7
+   ]
+  },
+  "ui_button_hover": {
+   "frames": [
+    1
+   ],
+   "fps": 0,
+   "loop": false,
+   "offset": [
+    0,
+    0
+   ],
+   "texture": "res://assets/art/ui/ui_buttons.png",
+   "frame_size": [
+    24,
+    16
+   ],
+   "patch_margin": [
+    6,
+    4,
+    6,
+    7
+   ]
+  },
+  "ui_button_pressed": {
+   "frames": [
+    2
+   ],
+   "fps": 0,
+   "loop": false,
+   "offset": [
+    0,
+    0
+   ],
+   "texture": "res://assets/art/ui/ui_buttons.png",
+   "frame_size": [
+    24,
+    16
+   ],
+   "patch_margin": [
+    6,
+    5,
+    6,
+    6
+   ]
+  },
+  "ui_button_focus": {
+   "frames": [
+    3
+   ],
+   "fps": 0,
+   "loop": false,
+   "offset": [
+    0,
+    0
+   ],
+   "texture": "res://assets/art/ui/ui_buttons.png",
+   "frame_size": [
+    24,
+    16
+   ],
+   "patch_margin": [
+    6,
+    4,
+    6,
+    7
+   ]
+  },
+  "ui_button_disabled": {
+   "frames": [
+    4
+   ],
+   "fps": 0,
+   "loop": false,
+   "offset": [
+    0,
+    0
+   ],
+   "texture": "res://assets/art/ui/ui_buttons.png",
+   "frame_size": [
+    24,
+    16
+   ],
+   "patch_margin": [
+    6,
+    4,
+    6,
+    7
+   ]
+  },
+  "icon_heart": {
+   "frames": [
+    0
+   ],
+   "fps": 0,
+   "loop": false,
+   "offset": [
+    0,
+    0
+   ],
+   "texture": "res://assets/art/ui/ui_small.png",
+   "frame_size": [
+    12,
+    12
+   ]
+  },
+  "icon_coin": {
+   "frames": [
+    1
+   ],
+   "fps": 0,
+   "loop": false,
+   "offset": [
+    0,
+    0
+   ],
+   "texture": "res://assets/art/ui/ui_small.png",
+   "frame_size": [
+    12,
+    12
+   ]
+  },
+  "icon_seed": {
+   "frames": [
+    2
+   ],
+   "fps": 0,
+   "loop": false,
+   "offset": [
+    0,
+    0
+   ],
+   "texture": "res://assets/art/ui/ui_small.png",
+   "frame_size": [
+    12,
+    12
+   ]
+  },
+  "icon_timer": {
+   "frames": [
+    3
+   ],
+   "fps": 0,
+   "loop": false,
+   "offset": [
+    0,
+    0
+   ],
+   "texture": "res://assets/art/ui/ui_small.png",
+   "frame_size": [
+    12,
+    12
+   ]
+  },
+  "icon_pip": {
+   "frames": [
+    4
+   ],
+   "fps": 0,
+   "loop": false,
+   "offset": [
+    0,
+    0
+   ],
+   "texture": "res://assets/art/ui/ui_small.png",
+   "frame_size": [
+    12,
+    12
+   ]
+  },
+  "icon_check_off": {
+   "frames": [
+    5
+   ],
+   "fps": 0,
+   "loop": false,
+   "offset": [
+    0,
+    0
+   ],
+   "texture": "res://assets/art/ui/ui_small.png",
+   "frame_size": [
+    12,
+    12
+   ]
+  },
+  "icon_check_on": {
+   "frames": [
+    6
+   ],
+   "fps": 0,
+   "loop": false,
+   "offset": [
+    0,
+    0
+   ],
+   "texture": "res://assets/art/ui/ui_small.png",
+   "frame_size": [
+    12,
+    12
+   ]
+  },
+  "icon_grabber": {
+   "frames": [
+    7
+   ],
+   "fps": 0,
+   "loop": false,
+   "offset": [
+    0,
+    0
+   ],
+   "texture": "res://assets/art/ui/ui_small.png",
+   "frame_size": [
+    12,
+    12
+   ]
+  },
+  "icon_grabber_focus": {
+   "frames": [
+    8
+   ],
+   "fps": 0,
+   "loop": false,
+   "offset": [
+    0,
+    0
+   ],
+   "texture": "res://assets/art/ui/ui_small.png",
+   "frame_size": [
+    12,
+    12
+   ]
+  },
+  "icon_arrow_left": {
+   "frames": [
+    9
+   ],
+   "fps": 0,
+   "loop": false,
+   "offset": [
+    0,
+    0
+   ],
+   "texture": "res://assets/art/ui/ui_small.png",
+   "frame_size": [
+    12,
+    12
+   ]
+  },
+  "icon_arrow_right": {
+   "frames": [
+    10
+   ],
+   "fps": 0,
+   "loop": false,
+   "offset": [
+    0,
+    0
+   ],
+   "texture": "res://assets/art/ui/ui_small.png",
+   "frame_size": [
+    12,
+    12
+   ]
+  },
+  "ui_focus_frame": {
+   "frames": [
+    0
+   ],
+   "fps": 0,
+   "loop": false,
+   "offset": [
+    0,
+    0
+   ],
+   "texture": "res://assets/art/ui/ui_focus_frame.png",
+   "frame_size": [
+    16,
+    16
+   ],
+   "patch_margin": [
+    7,
+    7,
+    7,
+    7
+   ]
+  },
+  "ui_slider_track": {
+   "frames": [
+    0
+   ],
+   "fps": 0,
+   "loop": false,
+   "offset": [
+    0,
+    0
+   ],
+   "texture": "res://assets/art/ui/ui_slider.png",
+   "frame_size": [
+    24,
+    8
+   ],
+   "patch_margin": [
+    4,
+    3,
+    4,
+    3
+   ]
+  },
+  "ui_slider_fill": {
+   "frames": [
+    1
+   ],
+   "fps": 0,
+   "loop": false,
+   "offset": [
+    0,
+    0
+   ],
+   "texture": "res://assets/art/ui/ui_slider.png",
+   "frame_size": [
+    24,
+    8
+   ],
+   "patch_margin": [
+    4,
+    3,
+    4,
+    3
+   ]
+  },
+  "ui_slider_fill_focus": {
+   "frames": [
+    2
+   ],
+   "fps": 0,
+   "loop": false,
+   "offset": [
+    0,
+    0
+   ],
+   "texture": "res://assets/art/ui/ui_slider.png",
+   "frame_size": [
+    24,
+    8
+   ],
+   "patch_margin": [
+    4,
+    3,
+    4,
+    3
+   ]
+  },
+  "ui_switch_off": {
+   "frames": [
+    0
+   ],
+   "fps": 0,
+   "loop": false,
+   "offset": [
+    0,
+    0
+   ],
+   "texture": "res://assets/art/ui/ui_switch.png",
+   "frame_size": [
+    20,
+    12
+   ]
+  },
+  "ui_switch_on": {
+   "frames": [
+    1
+   ],
+   "fps": 0,
+   "loop": false,
+   "offset": [
+    0,
+    0
+   ],
+   "texture": "res://assets/art/ui/ui_switch.png",
+   "frame_size": [
+    20,
+    12
+   ]
+  },
+  "ui_switch_off_disabled": {
+   "frames": [
+    2
+   ],
+   "fps": 0,
+   "loop": false,
+   "offset": [
+    0,
+    0
+   ],
+   "texture": "res://assets/art/ui/ui_switch.png",
+   "frame_size": [
+    20,
+    12
+   ]
+  },
+  "ui_switch_on_disabled": {
+   "frames": [
+    3
+   ],
+   "fps": 0,
+   "loop": false,
+   "offset": [
+    0,
+    0
+   ],
+   "texture": "res://assets/art/ui/ui_switch.png",
+   "frame_size": [
+    20,
+    12
+   ]
+  },
+  "ui_button_focus_ring": {
+   "frames": [
+    0
+   ],
+   "fps": 0,
+   "loop": false,
+   "offset": [
+    0,
+    0
+   ],
+   "texture": "res://assets/art/ui/ui_focus.png",
+   "frame_size": [
+    0,
+    0
+   ],
+   "patch_margin": [
+    7,
+    7,
+    7,
+    7
+   ],
+   "expand_margin": 3
+  },
+  "ui_logo": {
+   "frames": [
+    0
+   ],
+   "fps": 0,
+   "loop": false,
+   "offset": [
+    0,
+    0
+   ],
+   "texture": "res://assets/art/ui/logo.png",
+   "frame_size": [
+    0,
+    0
+   ]
+  }
+ },
+ "fonts": {
+  "regular": "res://assets/art/ui/font_skyhop.fnt",
+  "outline": "res://assets/art/ui/font_skyhop_outline.fnt"
+ }
+}

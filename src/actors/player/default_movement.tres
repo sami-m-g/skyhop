@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="MovementStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/actors/player/movement_stats.gd" id="1_mstats"]
+
+[resource]
+script = ExtResource("1_mstats")
+max_walk_speed = 90.0
+max_run_speed = 150.0
+acceleration = 650.0
+air_acceleration = 480.0
+friction = 750.0
+skid_friction = 1300.0
+jump_height = 58.0
+time_to_apex = 0.38
+time_to_descent = 0.3
+coyote_time = 0.1
+jump_buffer = 0.12
+apex_hang_threshold = 24.0
+apex_gravity_mult = 0.5
+jump_cut_mult = 0.45
+max_fall_speed = 330.0
+stomp_bounce = 220.0
+stomp_bounce_held = 300.0
+corner_correction = 4.0

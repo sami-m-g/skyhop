@@ -1,0 +1,9 @@
+{
+ "_comment": "EXAMPLE ONLY. 9-slice sprites carry 'patch_margin' [left, top, right, bottom] as meta (ArtRegistry.get_sprite_meta(id)).",
+ "texture": "res://assets/art/ui/ui.png",
+ "frame_size": [24, 24],
+ "animations": {
+  "ui_panel": {"frames": [0], "fps": 0, "loop": false, "offset": [0, 0], "patch_margin": [8, 8, 8, 8]},
+  "ui_button": {"frames": [1], "fps": 0, "loop": false, "offset": [0, 0], "patch_margin": [6, 6, 6, 7]}
+ }
+}

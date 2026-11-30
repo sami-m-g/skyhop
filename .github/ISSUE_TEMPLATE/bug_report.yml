@@ -1,0 +1,44 @@
+name: Bug report
+description: Something in Skyhop does not work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Start level 1
+        2. Stomp the first Bumbler while holding run
+        3. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options: [Web (browser), Windows, macOS, Linux, Editor (make run)]
+    validations:
+      required: true
+  - type: dropdown
+    id: input
+    attributes:
+      label: Input device
+      options: [Keyboard, Gamepad, Both]
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      placeholder: v0.1.0 or a commit SHA
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / screenshots
+      description: The F3 debug overlay output or Godot console output helps a lot.
+      render: text

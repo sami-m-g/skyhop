@@ -1,0 +1,17 @@
+[remap]
+
+importer="font_data_bmfont"
+type="FontFile"
+uid="uid://buwbarw68vcn"
+path="res://.godot/imported/font_skyhop_outline.fnt-1b3e147afb96fd5d5825e9ecf99c1fec.fontdata"
+
+[deps]
+
+source_file="res://assets/art/ui/font_skyhop_outline.fnt"
+dest_files=["res://.godot/imported/font_skyhop_outline.fnt-1b3e147afb96fd5d5825e9ecf99c1fec.fontdata"]
+
+[params]
+
+fallbacks=[]
+compress=true
+scaling_mode=2

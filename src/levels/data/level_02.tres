@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="LevelData" format=3]
+
+[ext_resource type="Script" path="res://src/core/level_data.gd" id="1_ldata"]
+
+[resource]
+script = ExtResource("1_ldata")
+id = &"level_02"
+display_name = "Sunset Ridge"
+time_limit = 360.0
+music_id = &"level_sky"
+theme = &"sky"
+layout_path = "res://src/levels/data/level_02.txt"
+prompts = Array[String](["Shellbacks hide in their shells. Stomp one, then touch the shell to kick it", "Hold {jump} as you land on a spring to soar higher", "Kick the shell down the corridor, then jump it when it bounces back!"])

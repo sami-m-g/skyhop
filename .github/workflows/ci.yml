@@ -1,0 +1,135 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    name: Read .godot-version
+    runs-on: ubuntu-24.04
+    outputs:
+      godot: ${{ steps.read.outputs.godot }}
+    steps:
+      - uses: actions/checkout@v4.2.2
+        with:
+          sparse-checkout: .godot-version
+          sparse-checkout-cone-mode: false
+      - id: read
+        run: echo "godot=$(tr -d '[:space:]' < .godot-version)" >> "$GITHUB_OUTPUT"
+
+  lint:
+    name: Lint (gdformat + gdlint)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - uses: actions/setup-python@v5.6.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: .github/workflows/ci.yml
+      - name: Install gdtoolkit 4.x
+        run: pip install "gdtoolkit==4.*"
+      - name: gdformat --check
+        run: gdformat --check src tests
+      - name: gdlint
+        run: gdlint src tests
+
+  test:
+    name: Unit tests (GUT)
+    needs: version
+    runs-on: ubuntu-24.04
+    container:
+      image: barichello/godot-ci:${{ needs.version.outputs.godot }}
+    permissions:
+      contents: read
+      checks: write
+      pull-requests: write
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - name: Ensure curl and unzip
+        run: |
+          if ! command -v curl > /dev/null || ! command -v unzip > /dev/null; then
+            apt-get update && apt-get install -y --no-install-recommends curl unzip
+          fi
+      - name: Install GUT
+        run: tools/bootstrap.sh --only gut
+      - name: Cache import cache
+        uses: actions/cache@v4.2.3
+        with:
+          path: .godot/imported
+          key: import-test-${{ needs.version.outputs.godot }}-${{ hashFiles('**/*.import', 'project.godot') }}
+          restore-keys: import-test-${{ needs.version.outputs.godot }}-
+      - name: Import project
+        run: godot --headless --path . --import
+      - name: Run GUT
+        run: |
+          set -o pipefail
+          mkdir -p build/reports
+          godot --headless --path . -s addons/gut/gut_cmdln.gd -gconfig=res://.gutconfig.json \
+            2>&1 | tee build/reports/gut.log
+          # GUT skips test scripts that fail to parse and can still exit 0.
+          if grep -q "SCRIPT ERROR" build/reports/gut.log; then
+            echo "::error::A test script failed to compile (see SCRIPT ERROR above)"
+            exit 1
+          fi
+      - name: Upload JUnit report
+        if: always()
+        uses: actions/upload-artifact@v4.6.2
+        with:
+          name: junit-report
+          path: build/reports/junit.xml
+          if-no-files-found: warn
+      - name: Publish test results
+        # Fork PRs get a read-only token, so only report for same-repo branches.
+        if: >-
+          always() && (github.event_name != 'pull_request' ||
+          github.event.pull_request.head.repo.full_name == github.repository)
+        uses: dorny/test-reporter@v2.1.0
+        with:
+          name: GUT results
+          path: build/reports/junit.xml
+          reporter: java-junit
+          fail-on-error: false
+
+  export:
+    name: Export
+    needs: [lint, test]
+    uses: ./.github/workflows/export.yml
+
+  pages:
+    name: Deploy web build to GitHub Pages
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: export
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/download-artifact@v4.3.0
+        with:
+          name: skyhop-web
+          path: web
+      - uses: actions/configure-pages@v5.0.0
+      - uses: actions/upload-pages-artifact@v3.0.1
+        with:
+          path: web
+      - id: deploy
+        uses: actions/deploy-pages@v4.0.5

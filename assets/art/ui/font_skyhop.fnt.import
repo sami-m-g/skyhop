@@ -1,0 +1,17 @@
+[remap]
+
+importer="font_data_bmfont"
+type="FontFile"
+uid="uid://b0irxrat6uaoh"
+path="res://.godot/imported/font_skyhop.fnt-7f92bb6b6b00ba341da8c44dcb71319f.fontdata"
+
+[deps]
+
+source_file="res://assets/art/ui/font_skyhop.fnt"
+dest_files=["res://.godot/imported/font_skyhop.fnt-7f92bb6b6b00ba341da8c44dcb71319f.fontdata"]
+
+[params]
+
+fallbacks=[]
+compress=true
+scaling_mode=2

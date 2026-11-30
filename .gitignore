@@ -1,0 +1,25 @@
+# Godot
+.godot/
+*.tmp
+export_credentials.cfg
+*.translation
+
+# Build output (make export-*, CI) and test reports
+build/
+
+# Fetched by tools/bootstrap.sh (not committed). Generated art and audio under
+# assets/art/ and assets/audio/ (make assets) ARE committed.
+addons/gut/
+assets/kenney/
+assets/fonts/
+
+# Tooling
+__pycache__/
+.venv/
+.mypy_cache/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+*.swp
+.idea/

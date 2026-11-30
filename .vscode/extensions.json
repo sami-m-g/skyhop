@@ -1,0 +1,8 @@
+{
+  "recommendations": [
+    "geequlim.godot-tools",
+    "editorconfig.editorconfig",
+    "redhat.vscode-yaml",
+    "timonwong.shellcheck"
+  ]
+}

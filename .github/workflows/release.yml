@@ -1,0 +1,45 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    uses: ./.github/workflows/export.yml
+    with:
+      retention-days: 30
+
+  release:
+    name: Publish GitHub Release
+    needs: export
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - uses: actions/download-artifact@v4.3.0
+        with:
+          pattern: skyhop-*
+          path: dist
+      - name: Package archives
+        run: |
+          cd dist
+          tag="${GITHUB_REF_NAME}"
+          (cd skyhop-web && zip -qr "../skyhop-${tag}-web.zip" .)
+          (cd skyhop-linux && zip -qr "../skyhop-${tag}-linux-x86_64.zip" .)
+          (cd skyhop-windows && zip -qr "../skyhop-${tag}-windows-x86_64.zip" .)
+          cp skyhop-macos/Skyhop.zip "skyhop-${tag}-macos-universal.zip"
+          ls -la
+      - uses: softprops/action-gh-release@v2.2.2
+        with:
+          files: dist/*.zip
+          generate_release_notes: true
+          prerelease: ${{ contains(github.ref_name, '-') }}

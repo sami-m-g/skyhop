@@ -1,0 +1,89 @@
+# Reusable export workflow, called by ci.yml (every push/PR) and release.yml (tags).
+name: Export
+
+on:
+  workflow_call:
+    inputs:
+      retention-days:
+        type: number
+        default: 14
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    runs-on: ubuntu-24.04
+    outputs:
+      godot: ${{ steps.read.outputs.godot }}
+    steps:
+      - uses: actions/checkout@v4.2.2
+        with:
+          sparse-checkout: .godot-version
+          sparse-checkout-cone-mode: false
+      - id: read
+        run: echo "godot=$(tr -d '[:space:]' < .godot-version)" >> "$GITHUB_OUTPUT"
+
+  export:
+    name: Export ${{ matrix.preset }}
+    needs: version
+    runs-on: ubuntu-24.04
+    container:
+      image: barichello/godot-ci:${{ needs.version.outputs.godot }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: web
+            preset: Web
+            output: build/web/index.html
+          - platform: linux
+            preset: Linux
+            output: build/linux/skyhop.x86_64
+          - platform: windows
+            preset: Windows Desktop
+            output: build/windows/Skyhop.exe
+          - platform: macos
+            preset: macOS
+            output: build/macos/Skyhop.zip
+    env:
+      GODOT_VERSION: ${{ needs.version.outputs.godot }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - name: Ensure curl and unzip
+        run: |
+          if ! command -v curl > /dev/null || ! command -v unzip > /dev/null; then
+            apt-get update && apt-get install -y --no-install-recommends curl unzip
+          fi
+      - name: Move export templates to $HOME
+        # The image installs templates for root; Actions containers run with HOME=/github/home.
+        run: |
+          src="/root/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          dest="$HOME/.local/share/godot/export_templates"
+          if [ "$HOME" != "/root" ] && [ -d "$src" ]; then
+            mkdir -p "$dest"
+            mv "$src" "$dest/"
+          fi
+      - name: Fetch Kenney assets (optional; placeholders are used if this fails)
+        run: tools/bootstrap.sh --only assets || echo "::warning::Kenney assets unavailable"
+      - name: Cache import cache
+        uses: actions/cache@v4.2.3
+        with:
+          path: .godot/imported
+          key: import-${{ matrix.platform }}-${{ env.GODOT_VERSION }}-${{ hashFiles('**/*.import', 'project.godot', 'assets/**') }}
+          restore-keys: import-${{ matrix.platform }}-${{ env.GODOT_VERSION }}-
+      - name: Import project
+        run: godot --headless --path . --import
+      - name: Export ${{ matrix.preset }}
+        run: |
+          mkdir -p "$(dirname '${{ matrix.output }}')"
+          godot --headless --path . --export-release "${{ matrix.preset }}" "${{ matrix.output }}"
+          ls -la "$(dirname '${{ matrix.output }}')"
+      - uses: actions/upload-artifact@v4.6.2
+        with:
+          name: skyhop-${{ matrix.platform }}
+          path: build/${{ matrix.platform }}
+          if-no-files-found: error
+          retention-days: ${{ inputs.retention-days || 14 }}

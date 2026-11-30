@@ -1,0 +1,13 @@
+{
+  "dirs": ["res://tests/unit"],
+  "include_subdirs": true,
+  "prefix": "test_",
+  "suffix": ".gd",
+  "should_exit": true,
+  "should_exit_on_success": true,
+  "ignore_pause": true,
+  "log_level": 1,
+  "double_strategy": "SCRIPT_ONLY",
+  "junit_xml_file": "res://build/reports/junit.xml",
+  "junit_xml_timestamp": false
+}

@@ -1,0 +1,254 @@
+{
+ "texture": "res://assets/art/props/props.png",
+ "frame_size": [
+  18,
+  18
+ ],
+ "animations": {
+  "coin": {
+   "frames": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "fps": 10,
+   "loop": true,
+   "offset": [
+    0,
+    0
+   ]
+  },
+  "loot_block": {
+   "frames": [
+    8,
+    8,
+    9,
+    10,
+    9,
+    11
+   ],
+   "fps": 8,
+   "loop": true,
+   "offset": [
+    0,
+    0
+   ]
+  },
+  "loot_block_used": {
+   "frames": [
+    12
+   ],
+   "fps": 0,
+   "loop": false,
+   "offset": [
+    0,
+    0
+   ]
+  },
+  "brick": {
+   "frames": [
+    13
+   ],
+   "fps": 0,
+   "loop": false,
+   "offset": [
+    0,
+    0
+   ]
+  },
+  "power_seed": {
+   "frames": [
+    14,
+    15,
+    16,
+    17
+   ],
+   "fps": 6,
+   "loop": true,
+   "offset": [
+    0,
+    0
+   ]
+  },
+  "seed_shot": {
+   "frames": [
+    18,
+    19,
+    20,
+    21
+   ],
+   "fps": 16,
+   "loop": true,
+   "offset": [
+    0,
+    0
+   ]
+  },
+  "heart": {
+   "frames": [
+    22
+   ],
+   "fps": 0,
+   "loop": false,
+   "offset": [
+    0,
+    0
+   ]
+  },
+  "spring": {
+   "frames": [
+    23,
+    24
+   ],
+   "fps": 0,
+   "loop": false,
+   "offset": [
+    0,
+    0
+   ]
+  },
+  "spring_idle": {
+   "frames": [
+    23
+   ],
+   "fps": 0,
+   "loop": false,
+   "offset": [
+    0,
+    0
+   ]
+  },
+  "spring_compress": {
+   "frames": [
+    24,
+    25,
+    23
+   ],
+   "fps": 20,
+   "loop": false,
+   "offset": [
+    0,
+    0
+   ]
+  },
+  "checkpoint": {
+   "frames": [
+    26
+   ],
+   "fps": 0,
+   "loop": false,
+   "offset": [
+    0,
+    0
+   ]
+  },
+  "checkpoint_raise": {
+   "frames": [
+    27,
+    28
+   ],
+   "fps": 16,
+   "loop": false,
+   "offset": [
+    0,
+    0
+   ]
+  },
+  "checkpoint_active": {
+   "frames": [
+    29,
+    30,
+    31,
+    32
+   ],
+   "fps": 8,
+   "loop": true,
+   "offset": [
+    0,
+    0
+   ]
+  },
+  "flag": {
+   "frames": [
+    33,
+    34,
+    35,
+    36
+   ],
+   "fps": 8,
+   "loop": true,
+   "offset": [
+    0,
+    0
+   ]
+  },
+  "flag_pole": {
+   "frames": [
+    37
+   ],
+   "fps": 0,
+   "loop": false,
+   "offset": [
+    0,
+    0
+   ]
+  },
+  "flag_pole_top": {
+   "frames": [
+    38
+   ],
+   "fps": 0,
+   "loop": false,
+   "offset": [
+    0,
+    0
+   ]
+  },
+  "spike": {
+   "frames": [
+    39
+   ],
+   "fps": 0,
+   "loop": false,
+   "offset": [
+    0,
+    0
+   ]
+  },
+  "tutorial_sign": {
+   "frames": [
+    40
+   ],
+   "fps": 0,
+   "loop": false,
+   "offset": [
+    0,
+    0
+   ]
+  },
+  "brick_debris": {
+   "frames": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "fps": 0,
+   "loop": false,
+   "offset": [
+    0,
+    0
+   ],
+   "texture": "res://assets/art/props/debris.png",
+   "frame_size": [
+    9,
+    9
+   ]
+  }
+ }
+}

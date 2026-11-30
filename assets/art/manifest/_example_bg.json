@@ -1,0 +1,11 @@
+{
+ "_comment": "EXAMPLE ONLY. Real file: bg_<theme>.json. One PNG per layer (per-animation 'texture'); frame_size omitted = whole image. motion_scale = Parallax2D.scroll_scale hint, z = back-to-front order, repeat = tile horizontally, autoscroll = px/s drift.",
+ "texture": "",
+ "animations": {
+  "bg_meadow_sky": {"texture": "res://assets/art/bg/meadow_sky.png", "frames": [0], "fps": 0, "loop": false, "offset": [0, 0], "motion_scale": [0.0, 0.0], "z": 0, "repeat": true},
+  "bg_meadow_far": {"texture": "res://assets/art/bg/meadow_far.png", "frames": [0], "fps": 0, "loop": false, "offset": [0, 40], "motion_scale": [0.15, 0.05], "z": 1, "repeat": true},
+  "bg_meadow_clouds": {"texture": "res://assets/art/bg/meadow_clouds.png", "frames": [0], "fps": 0, "loop": false, "offset": [0, 0], "motion_scale": [0.25, 0.03], "z": 2, "repeat": true, "autoscroll": [-6, 0]},
+  "bg_meadow_mid": {"texture": "res://assets/art/bg/meadow_mid.png", "frames": [0], "fps": 0, "loop": false, "offset": [0, 70], "motion_scale": [0.4, 0.12], "z": 3, "repeat": true},
+  "bg_meadow_near": {"texture": "res://assets/art/bg/meadow_near.png", "frames": [0], "fps": 0, "loop": false, "offset": [0, 110], "motion_scale": [0.7, 0.3], "z": 4, "repeat": true}
+ }
+}

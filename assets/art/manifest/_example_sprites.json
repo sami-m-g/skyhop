@@ -1,0 +1,11 @@
+{
+ "_comment": "EXAMPLE ONLY (files starting with '_' are skipped). Copy the shape for characters/props/fx/ui sheets. Frame i = column i % (texture_width / w), row i / columns.",
+ "texture": "res://assets/art/characters/pip.png",
+ "frame_size": [24, 32],
+ "animations": {
+  "pip_idle": {"frames": [0, 1, 2, 3], "fps": 6, "loop": true, "offset": [0, 0]},
+  "pip_run": {"frames": [4, 5, 6, 7, 8, 9], "fps": 12, "loop": true, "offset": [0, 0]},
+  "pip_jump": {"frames": [10, 11], "fps": 10, "loop": false, "offset": [0, 0]},
+  "pip_die": {"frames": [30, 31, 32, 33], "fps": 8, "loop": false, "offset": [0, 0]}
+ }
+}

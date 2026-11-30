@@ -1,0 +1,219 @@
+{
+ "texture": "res://assets/art/fx/fx_dust.png",
+ "frame_size": [
+  8,
+  8
+ ],
+ "animations": {
+  "fx_dust": {
+   "frames": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "fps": 18,
+   "loop": false,
+   "offset": [
+    0,
+    0
+   ],
+   "texture": "res://assets/art/fx/fx_dust.png",
+   "frame_size": [
+    8,
+    8
+   ],
+   "blend": "mix"
+  },
+  "fx_sparkle": {
+   "frames": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "fps": 12,
+   "loop": true,
+   "offset": [
+    0,
+    0
+   ],
+   "texture": "res://assets/art/fx/fx_sparkle.png",
+   "frame_size": [
+    8,
+    8
+   ],
+   "blend": "mix"
+  },
+  "fx_leaf": {
+   "frames": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "fps": 8,
+   "loop": true,
+   "offset": [
+    0,
+    0
+   ],
+   "texture": "res://assets/art/fx/fx_leaf.png",
+   "frame_size": [
+    8,
+    8
+   ],
+   "blend": "mix"
+  },
+  "fx_pollen": {
+   "frames": [
+    0,
+    1
+   ],
+   "fps": 4,
+   "loop": true,
+   "offset": [
+    0,
+    0
+   ],
+   "texture": "res://assets/art/fx/fx_pollen.png",
+   "frame_size": [
+    4,
+    4
+   ],
+   "blend": "mix"
+  },
+  "fx_impact": {
+   "frames": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "fps": 20,
+   "loop": false,
+   "offset": [
+    0,
+    0
+   ],
+   "texture": "res://assets/art/fx/fx_impact.png",
+   "frame_size": [
+    16,
+    16
+   ],
+   "blend": "mix"
+  },
+  "fx_ring": {
+   "frames": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "fps": 16,
+   "loop": false,
+   "offset": [
+    0,
+    0
+   ],
+   "texture": "res://assets/art/fx/fx_ring.png",
+   "frame_size": [
+    16,
+    8
+   ],
+   "blend": "mix"
+  },
+  "fx_spark": {
+   "frames": [
+    0,
+    1,
+    2
+   ],
+   "fps": 16,
+   "loop": false,
+   "offset": [
+    0,
+    0
+   ],
+   "texture": "res://assets/art/fx/fx_spark.png",
+   "frame_size": [
+    8,
+    8
+   ],
+   "blend": "mix"
+  },
+  "fx_chunk": {
+   "frames": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "fps": 0,
+   "loop": false,
+   "offset": [
+    0,
+    0
+   ],
+   "texture": "res://assets/art/fx/fx_chunk.png",
+   "frame_size": [
+    8,
+    8
+   ],
+   "blend": "mix"
+  },
+  "fx_firefly": {
+   "frames": [
+    0,
+    1
+   ],
+   "fps": 6,
+   "loop": true,
+   "offset": [
+    0,
+    0
+   ],
+   "texture": "res://assets/art/fx/fx_firefly.png",
+   "frame_size": [
+    8,
+    8
+   ],
+   "blend": "add"
+  },
+  "fx_glow": {
+   "frames": [
+    0
+   ],
+   "fps": 0,
+   "loop": false,
+   "offset": [
+    0,
+    0
+   ],
+   "texture": "res://assets/art/fx/fx_glow.png",
+   "frame_size": [
+    32,
+    32
+   ],
+   "blend": "add"
+  },
+  "fx_glow_small": {
+   "frames": [
+    0
+   ],
+   "fps": 0,
+   "loop": false,
+   "offset": [
+    0,
+    0
+   ],
+   "texture": "res://assets/art/fx/fx_glow_small.png",
+   "frame_size": [
+    16,
+    16
+   ],
+   "blend": "add"
+  }
+ }
+}
