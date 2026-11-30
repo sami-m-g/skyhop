@@ -33,6 +33,17 @@ extends Resource
 @export_range(0.0, 600.0, 5.0, "suffix:px/s") var stomp_bounce: float = 220.0
 ## Stomp bounce when jump is held during the stomp.
 @export_range(0.0, 800.0, 5.0, "suffix:px/s") var stomp_bounce_held: float = 300.0
+@export_group("Double jump")
+## Extra jumps allowed in the air (0 disables double jump). Restored on landing and stomps.
+@export_range(0, 3, 1) var air_jumps: int = 1
+## Height of an air jump under rise_gravity. Lower than jump_height so the ground jump
+## still matters.
+@export_range(4.0, 200.0, 0.5, "suffix:px") var air_jump_height: float = 40.0
+## While falling this close above the ground, a jump press is buffered for a ground jump
+## instead of spending the air jump.
+@export_range(0.0, 24.0, 1.0, "suffix:px") var air_jump_ground_grace: float = 6.0
+
+@export_group("Collision")
 ## Max horizontal nudge to slip past a ceiling corner instead of bonking.
 @export_range(0.0, 12.0, 1.0, "suffix:px") var corner_correction: float = 4.0
 
@@ -40,6 +51,11 @@ extends Resource
 var jump_velocity: float:
 	get:
 		return compute_jump_velocity(jump_height, time_to_apex)
+## Initial upward velocity of an air jump (same rise gravity, lower height).
+var air_jump_velocity: float:
+	get:
+		return compute_velocity_for_height(air_jump_height, rise_gravity)
+
 ## Gravity while rising.
 var rise_gravity: float:
 	get:
@@ -54,6 +70,13 @@ static func compute_jump_velocity(height: float, apex_time: float) -> float:
 	if apex_time <= 0.0:
 		return 0.0
 	return -2.0 * height / apex_time
+
+
+## Launch velocity (negative = up) that peaks at height under a constant gravity.
+static func compute_velocity_for_height(height: float, gravity: float) -> float:
+	if height <= 0.0 or gravity <= 0.0:
+		return 0.0
+	return -sqrt(2.0 * gravity * height)
 
 
 static func compute_gravity(height: float, duration: float) -> float:

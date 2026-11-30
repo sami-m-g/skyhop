@@ -27,7 +27,8 @@ setup. It is meant to be read as much as played.
 ### Game feel
 - Jump physics come from designer-friendly numbers (jump height and time to apex), not
   magic gravity values. See `MovementStats`.
-- Coyote time, jump buffering, variable jump height (jump cut), apex hang, a faster fall,
+- Double jump (one lower air jump, restored on landing and stomps; tunable via
+  `MovementStats.air_jumps`), coyote time, jump buffering, variable jump height (jump cut), apex hang, a faster fall,
   corner correction and skid turns.
 - Hit-stop, trauma-based screenshake, squash and stretch, and score popups.
 - A camera with look-ahead and a vertical dead zone, so small hops don't move the screen.

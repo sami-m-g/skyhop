@@ -194,6 +194,20 @@ def jump_big() -> np.ndarray:
     return room(seq((0, lead, 0.75), (0, sub, 1), (0, body, 1), (0, air, 1)), 0.1)
 
 
+@sfx("double_jump")
+def double_jump() -> np.ndarray:
+    # Brighter, airier sibling of "jump": a quick two-step upward flick plus a whoosh, so
+    # the second jump is audibly distinct without being louder.
+    d = 0.16
+    f1 = sy.slide(sy.hz("A5"), sy.hz("E6"), 0.06)
+    f2 = sy.slide(sy.hz("E6"), sy.hz("B6"), d - 0.05)
+    flick = np.concatenate([sy.pulse(f1, duty=0.25), sy.pulse(f2, duty=0.125)])
+    lead = sy.lowpass(flick, 8000) * env_exp(len(flick) / sy.SR, 0.12)
+    sparkle = sy.triangle(sy.slide(sy.hz("E7"), sy.hz("B7"), 0.08), steps=16) * env_exp(0.08, 0.05)
+    whoosh = sweep_noise(0.12, 1800, 7000, seed=13, time=0.09) * 0.45
+    return room(seq((0, lead, 0.75), (0.03, sparkle, 0.25), (0, whoosh, 1.0)), 0.1)
+
+
 @sfx("land", TICK)
 def land() -> np.ndarray:
     body = thump(130, 55, 0.09, 0.05)

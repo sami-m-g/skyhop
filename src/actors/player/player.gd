@@ -48,6 +48,8 @@ var jump_buffer_left: float = 0.0
 var coyote_left: float = 0.0
 ## True while the current jump may still be cut (variable height).
 var jump_active: bool = false
+## Air jumps left before landing (stats.air_jumps; restored on landing and stomps).
+var air_jumps_left: int = 0
 ## False while dead or celebrating: input is ignored.
 var input_enabled: bool = true
 
@@ -139,6 +141,7 @@ func bounce(strength: float = -1.0) -> void:
 	velocity.y = -speed
 	jump_active = held
 	_toggle_hold = held
+	air_jumps_left = stats.air_jumps
 	coyote_left = 0.0
 	jump_buffer_left = 0.0
 	_bounce_frame = Engine.get_physics_frames()
@@ -216,6 +219,48 @@ func try_jump() -> bool:
 		return false
 	start_jump()
 	return true
+
+
+## Air jumps are spent only when no ground jump is possible, and not when Pip is falling
+## onto the ground (then the press stays buffered for a ground jump on landing).
+func can_air_jump() -> bool:
+	return air_jumps_left > 0 and not can_jump() and not _is_about_to_land()
+
+
+## Starts an air (double) jump if one is buffered and allowed. Returns true if it jumped.
+func try_air_jump() -> bool:
+	if not (wants_jump() and can_air_jump()):
+		return false
+	start_air_jump()
+	return true
+
+
+func start_air_jump() -> void:
+	air_jumps_left -= 1
+	velocity.y = stats.air_jump_velocity
+	jump_buffer_left = 0.0
+	coyote_left = 0.0
+	jump_active = true
+	_toggle_hold = true
+	Events.player_air_jumped.emit(global_position)
+	AudioService.play_sfx(&"double_jump")
+	squash.jump()
+	FxBurst.spawn(get_parent(), global_position, FxBurst.Kind.LAND_RING, Color(1, 1, 1, 0.8))
+	FxBurst.spawn(
+		get_parent(), global_position, FxBurst.Kind.LEAF_BURST, Color.WHITE, Vector2.DOWN, 0.5
+	)
+	# Restart the rise pose so the second jump reads as a fresh push.
+	if fsm.current_state_name == STATE_JUMP:
+		play_anim(&"jump")
+		if sprite != null and sprite.sprite_frames != null:
+			if sprite.sprite_frames.get_frame_count(sprite.animation) > 1:
+				sprite.frame = 1
+
+
+func _is_about_to_land() -> bool:
+	if velocity.y <= 0.0 or stats.air_jump_ground_grace <= 0.0:
+		return false
+	return test_move(global_transform, Vector2(0.0, stats.air_jump_ground_grace))
 
 
 func start_jump() -> void:
@@ -384,6 +429,7 @@ func _update_timers(delta: float) -> void:
 		jump_buffer_left = maxf(0.0, jump_buffer_left - delta)
 	if is_on_floor() and velocity.y >= 0.0:
 		coyote_left = stats.coyote_time
+		air_jumps_left = stats.air_jumps
 	else:
 		coyote_left = maxf(0.0, coyote_left - delta)
 

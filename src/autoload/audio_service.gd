@@ -32,6 +32,7 @@ const MUSIC_DIR: String = "res://assets/audio/music/"
 const SFX_PATHS: Dictionary = {
 	&"jump": SFX_DIR + "jump.ogg",
 	&"jump_big": SFX_DIR + "jump_big.ogg",
+	&"double_jump": SFX_DIR + "double_jump.ogg",
 	&"land": SFX_DIR + "land.ogg",
 	&"skid": SFX_DIR + "skid.ogg",
 	&"coin": SFX_DIR + "coin.ogg",
@@ -75,6 +76,7 @@ const MUSIC_PATHS: Dictionary = {
 const PLACEHOLDER_TONES: Dictionary = {
 	&"jump": Vector3(330.0, 0.12, 330.0),
 	&"jump_big": Vector3(260.0, 0.14, 260.0),
+	&"double_jump": Vector3(520.0, 0.12, 520.0),
 	&"land": Vector3(110.0, 0.05, -40.0),
 	&"skid": Vector3(160.0, 0.10, -40.0),
 	&"coin": Vector3(988.0, 0.10, 330.0),

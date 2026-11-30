@@ -73,3 +73,21 @@ func test_default_resource_loads_with_sane_values() -> void:
 	assert_gt(defaults.fall_gravity, 0.0)
 	# A full jump should clear at least two 18 px tiles.
 	assert_gt(defaults.jump_height, 36.0)
+
+
+func test_air_jump_reaches_its_configured_height() -> void:
+	stats.air_jump_height = 36.0
+	var v := stats.air_jump_velocity
+	assert_lt(v, 0.0, "air jump goes up")
+	assert_almost_eq(v * v / (2.0 * stats.rise_gravity), 36.0, 0.01)
+
+
+func test_air_jump_is_weaker_than_the_ground_jump_by_default() -> void:
+	var defaults := load(DEFAULT_STATS_PATH) as MovementStats
+	assert_eq(defaults.air_jumps, 1, "double jump is on by default")
+	assert_gt(defaults.air_jump_velocity, defaults.jump_velocity, "smaller upward speed")
+
+
+func test_velocity_for_height_is_safe_for_degenerate_input() -> void:
+	assert_eq(MovementStats.compute_velocity_for_height(0.0, 100.0), 0.0)
+	assert_eq(MovementStats.compute_velocity_for_height(10.0, 0.0), 0.0)

@@ -1,7 +1,7 @@
 class_name PlayerFallState
 extends PlayerState
 ## Airborne and descending (or walked off a ledge). Coyote time and the jump buffer let a
-## slightly late or early press still jump.
+## slightly late or early press still jump; otherwise a press spends the air (double) jump.
 
 
 func enter(_msg: Dictionary) -> void:
@@ -9,7 +9,7 @@ func enter(_msg: Dictionary) -> void:
 
 
 func physics_update(delta: float) -> void:
-	if player.try_jump():
+	if player.try_jump() or player.try_air_jump():
 		request_transition(Player.STATE_JUMP)
 		return
 	air_move(delta)

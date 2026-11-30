@@ -15,6 +15,7 @@ func enter(_msg: Dictionary) -> void:
 
 func physics_update(delta: float) -> void:
 	player.update_jump_cut()
+	player.try_air_jump()
 	air_move(delta)
 	if player.velocity.y >= 0.0:
 		request_transition(Player.STATE_FALL)

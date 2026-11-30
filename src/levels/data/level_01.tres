@@ -10,4 +10,4 @@ time_limit = 300.0
 music_id = &"level_grass"
 theme = &"grass"
 layout_path = "res://src/levels/data/level_01.txt"
-prompts = Array[String](["Walk with {move_left} and {move_right}", "Press {jump} to jump. Hold it to jump higher!", "Grab Sun Coins. 100 coins = 1 extra life", "Jump into a loot block from below", "A Bumbler! Jump on its head", "Hold {run_action} to run, then jump the gap", "Bump this block for a Power Seed", "Powered up? Break bricks, and tap {run_action} to throw seeds", "Thin platforms: jump up through them"])
+prompts = Array[String](["Walk with {move_left} and {move_right}", "Press {jump} to jump. Hold it to jump higher!", "Grab Sun Coins. 100 coins = 1 extra life", "Jump into a loot block from below", "A Bumbler! Jump on its head", "Hold {run_action} to run, then jump the gap", "Bump this block for a Power Seed", "Powered up? Break bricks, and tap {run_action} to throw seeds", "Thin platforms: jump up, then press {jump} again in mid-air to double jump!"])

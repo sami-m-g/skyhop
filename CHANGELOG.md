@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (double jump)
+- Double jump: one air jump (40 px vs the 58 px ground jump, same rise gravity) with its
+  own sound, leaf burst and rise pose. Restored on landing and stomp bounces; a press just
+  before landing stays buffered for a ground jump. Tunable in `MovementStats`
+  (`air_jumps`, `air_jump_height`, `air_jump_ground_grace`); works with keyboard,
+  gamepad, touch and jump toggle mode. Level 1 teaches it at the thin platforms.
+
 ### Added (mobile support)
 - Mobile web shell: a branded loading screen (pixel logo, progress bar, friendly error
   and offline pages), a full-bleed canvas with no pinch zoom, pull-to-refresh or

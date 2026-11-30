@@ -204,6 +204,7 @@ Emit with `Events.x.emit(...)`. Connect with `Events.x.connect(callable)`.
 | `player_spawned(player: Node2D)` | Level | camera and HUD hook up here |
 | `player_powered_changed(powered: bool)` | GameState.set_powered | |
 | `player_damaged` | Player | a hit was absorbed (power lost) |
+| `player_air_jumped(world_position)` | Player | each double jump; plays `double_jump` |
 | `player_died` | Player | once, at the start of death; AudioService plays death jingle |
 | `enemy_defeated(enemy_kind: StringName, world_position: Vector2, points: int)` | GameState.defeat_enemy | kinds `&"bumbler"`, `&"shellback"` |
 | `block_bumped(world_position: Vector2)` | loot/brick block | |

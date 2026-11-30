@@ -21,4 +21,7 @@ jump_cut_mult = 0.45
 max_fall_speed = 330.0
 stomp_bounce = 220.0
 stomp_bounce_held = 300.0
+air_jumps = 1
+air_jump_height = 40.0
+air_jump_ground_grace = 6.0
 corner_correction = 4.0

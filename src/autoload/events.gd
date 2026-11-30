@@ -23,6 +23,9 @@ signal extra_life_gained
 ## Emitted by the Level after it spawns (or respawns) the player.
 @warning_ignore("unused_signal")
 signal player_spawned(player: Node2D)
+## Emitted by the Player when it spends an air (double) jump.
+@warning_ignore("unused_signal")
+signal player_air_jumped(world_position: Vector2)
 ## Emitted by GameState.set_powered when the value actually changes.
 @warning_ignore("unused_signal")
 signal player_powered_changed(powered: bool)
