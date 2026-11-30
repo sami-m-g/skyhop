@@ -1,6 +1,6 @@
 class_name SettingsMenu
 extends Control
-## Settings overlay with tabs Audio, Controls, Accessibility and Video. Every widget reads
+## Settings overlay with tabs Audio, Controls, Accessibility, Video and Touch. Every widget reads
 ## from and writes to the Settings autoload and applies live. Fully keyboard/gamepad
 ## navigable: explicit focus neighbors, LB/RB (or Q/E) switch tabs, ui_cancel closes.
 ## Opened by the title screen and pause menu via UiKit.open_settings_overlay(); emits
@@ -12,6 +12,9 @@ const TAB_AUDIO: int = 0
 const TAB_CONTROLS: int = 1
 const TAB_ACCESSIBILITY: int = 2
 const TAB_VIDEO: int = 3
+const TAB_TOUCH: int = 4
+const TOUCH_MODE_LABELS: Array[String] = ["Auto", "On", "Off"]
+const TOUCH_SIZE_LABELS: Array[String] = ["Small", "Medium", "Large"]
 const PREVIEW_INTERVAL_MS: int = 140
 const PANEL_SIZE: Vector2 = Vector2(320, 196)
 
@@ -32,13 +35,16 @@ var _tabs: TabContainer
 var _back_button: Button
 var _status: Label
 ## Per tab: Array[Control] of the main focus column, top to bottom.
-var _tab_focus: Array[Array] = [[], [], [], []]
+var _tab_focus: Array[Array] = [[], [], [], [], []]
 var _sliders: Dictionary[StringName, HSlider] = {}
 var _slider_values: Dictionary[StringName, Label] = {}
 var _toggles: Dictionary[StringName, CheckButton] = {}
 var _speed_cycler: OptionCycler
 var _scale_cycler: OptionCycler
 var _vsync_toggle: CheckButton
+var _touch_mode_cycler: OptionCycler
+var _touch_size_cycler: OptionCycler
+var _touch_opacity_cycler: OptionCycler
 var _key_buttons: Dictionary[StringName, Button] = {}
 var _pad_buttons: Dictionary[StringName, Button] = {}
 var _reset_bindings_button: Button
@@ -128,6 +134,7 @@ func _build() -> void:
 	_tabs.add_child(_build_controls_tab())
 	_tabs.add_child(_build_accessibility_tab())
 	_tabs.add_child(_build_video_tab())
+	_tabs.add_child(_build_touch_tab())
 
 	var footer := HBoxContainer.new()
 	column.add_child(footer)
@@ -268,6 +275,39 @@ func _build_video_tab() -> Control:
 	return page[0]
 
 
+func _build_touch_tab() -> Control:
+	var page := _make_page("Touch")
+	var grid := page[1] as GridContainer
+	_row_label(grid, "Show controls")
+	_touch_mode_cycler = OptionCycler.new().setup(TOUCH_MODE_LABELS, 0)
+	_touch_mode_cycler.option_changed.connect(
+		func(index: int) -> void: Settings.touch_controls = index
+	)
+	grid.add_child(_touch_mode_cycler)
+	_tab_focus[TAB_TOUCH].append(_touch_mode_cycler)
+	_row_label(grid, "Button size")
+	_touch_size_cycler = OptionCycler.new().setup(TOUCH_SIZE_LABELS, 1)
+	_touch_size_cycler.option_changed.connect(
+		func(index: int) -> void: Settings.touch_size = Settings.TOUCH_SIZES[index]
+	)
+	grid.add_child(_touch_size_cycler)
+	_tab_focus[TAB_TOUCH].append(_touch_size_cycler)
+	_row_label(grid, "Opacity")
+	_touch_opacity_cycler = OptionCycler.new().setup(_percent_labels(Settings.TOUCH_OPACITIES), 2)
+	_touch_opacity_cycler.option_changed.connect(
+		func(index: int) -> void: Settings.touch_opacity = Settings.TOUCH_OPACITIES[index]
+	)
+	grid.add_child(_touch_opacity_cycler)
+	_tab_focus[TAB_TOUCH].append(_touch_opacity_cycler)
+	_row_label(grid, "Left-handed")
+	var left_handed := _make_toggle()
+	left_handed.toggled.connect(_on_toggle_changed.bind(&"touch_left_handed"))
+	grid.add_child(left_handed)
+	_toggles[&"touch_left_handed"] = left_handed
+	_tab_focus[TAB_TOUCH].append(left_handed)
+	return page[0]
+
+
 func _make_toggle() -> CheckButton:
 	var toggle := CheckButton.new()
 	toggle.focus_mode = Control.FOCUS_ALL
@@ -369,7 +409,18 @@ func _refresh_all() -> void:
 	_scale_cycler.set_selected_no_signal(_nearest_index(Settings.UI_SCALES, Settings.ui_scale))
 	_vsync_toggle.set_pressed_no_signal(Settings.vsync)
 	_set_toggle_text(_vsync_toggle, Settings.vsync)
+	_refresh_touch()
 	_refresh_bindings()
+
+
+func _refresh_touch() -> void:
+	_touch_mode_cycler.set_selected_no_signal(Settings.touch_controls)
+	_touch_size_cycler.set_selected_no_signal(
+		_nearest_index(Settings.TOUCH_SIZES, Settings.touch_size)
+	)
+	_touch_opacity_cycler.set_selected_no_signal(
+		_nearest_index(Settings.TOUCH_OPACITIES, Settings.touch_opacity)
+	)
 
 
 func _refresh_slider(key: StringName) -> void:
@@ -403,6 +454,8 @@ func _on_settings_changed(key: StringName) -> void:
 		var on: bool = Settings.get(key)
 		_toggles[key].set_pressed_no_signal(on)
 		_set_toggle_text(_toggles[key], on)
+	elif String(key).begins_with("touch_"):
+		_refresh_touch()
 
 
 func _on_bindings_changed(_action: StringName) -> void:

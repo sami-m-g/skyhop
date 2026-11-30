@@ -70,6 +70,9 @@ func _input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 	if Time.get_ticks_msec() < _armed_at_ms or not event.is_pressed() or event.is_echo():
 		return
+	if event is InputEventScreenTouch:
+		_cancel()  # A tap can never be a binding: let touch players back out.
+		return
 	if event is InputEventKey:
 		var key := event as InputEventKey
 		if key.physical_keycode == KEY_ESCAPE or key.keycode == KEY_ESCAPE:
@@ -83,7 +86,8 @@ func _input(event: InputEvent) -> void:
 
 
 func _update_countdown() -> void:
-	_countdown.text = "Esc to cancel (%d)" % ceili(maxf(_time_left, 0.0))
+	var how := "Tap" if InputDevice.is_touch() else "Esc"
+	_countdown.text = "%s to cancel (%d)" % [how, ceili(maxf(_time_left, 0.0))]
 
 
 func _cancel() -> void:

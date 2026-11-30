@@ -57,17 +57,45 @@ setup. It is meant to be read as much as played.
 
 ## Controls
 
-| Action | Keyboard | Gamepad |
-|---|---|---|
-| Move | A / D or Left / Right | D-Pad or Left Stick |
-| Crouch / down | S or Down | D-Pad Down or Left Stick Down |
-| Jump (hold for higher) | Space, Z, ↑ or W | A (bottom face button) |
-| Run (hold) / throw seed when powered (press) | Shift or X | X or B (left/right face button) |
-| Pause | Esc or P | Start |
-| Menu confirm / back | Enter, Space / Esc | A / B |
-| Debug overlay | F3 | |
+| Action | Keyboard | Gamepad | Touch |
+|---|---|---|---|
+| Move | A / D or Left / Right | D-Pad or Left Stick | ◀ / ▶ buttons (bottom left) |
+| Crouch / down | S or Down | D-Pad Down or Left Stick Down | |
+| Jump (hold for higher) | Space, Z, ↑ or W | A (bottom face button) | ↑ button (bottom right) |
+| Run (hold) / throw seed when powered (press) | Shift or X | X or B (left/right face button) | » button (bottom right) |
+| Pause | Esc or P | Start | ❚❚ button (top right) |
+| Menu confirm / back | Enter, Space / Esc | A / B | Tap the menu button |
+| Debug overlay | F3 | | |
 
-Everything except the debug overlay can be remapped in **Settings → Controls**.
+Everything except the debug overlay and the touch buttons can be remapped in
+**Settings → Controls**. The touch buttons support multitouch (hold ▶, » and ↑ together);
+**Settings → Touch** sets when they show (Auto / On / Off), their size, opacity and a
+left-handed layout. On Auto they appear on phones and tablets from the start, or on the
+first tap elsewhere, and hide again when a key or gamepad button is used.
+
+## Play on mobile
+
+Skyhop runs in mobile browsers on phones and tablets (Safari on iOS/iPadOS, Chrome on
+Android) at `https://sami-m-g.github.io/skyhop/`.
+
+- **Hold the phone sideways.** On a phone in portrait a "Rotate your device" card covers
+  the game and pauses it; turn back to landscape and tap **Resume**. Tablets (600+ CSS px
+  wide) can also play upright, letterboxed. The card never shows on desktop.
+- **Touch controls** appear at once on phones and tablets (including iPad) and keep clear
+  of the notch and the home indicator. See the Touch column in [Controls](#controls).
+- **Fills the screen.** On touch devices the 384x216 view scales fractionally to the full
+  screen height instead of stopping at the nearest whole multiple.
+- **Fullscreen:** the title screen has a **Fullscreen** button where the browser allows it
+  (Android, iPad and desktop browsers; iPhone Safari can't make a page fullscreen).
+- **Install it** for a full-screen, landscape app with its own icon: on Android, Chrome's
+  menu → **Install app** / **Add to Home screen**; on iPhone and iPad, Safari's Share
+  button → **Add to Home Screen**. After one full load the game also plays offline.
+
+The web build is single-threaded on purpose, so it needs no cross-origin isolation headers
+and works on plain static hosting such as GitHub Pages. For web development, the custom
+loading screen lives in `web/shell.html` and the offline page in `web/offline.html`. The
+PWA service worker is skipped on `localhost` (so `make dev` never serves stale cached
+files); add `?pwa=1` to the URL to test it locally.
 
 ## Quickstart
 

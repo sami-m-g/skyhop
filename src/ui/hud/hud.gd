@@ -3,11 +3,19 @@ extends CanvasLayer
 ## In-level HUD (layer 10): lives, Sun Coins, power indicator, score and timer, plus
 ## tutorial prompts, "+N" score popups and a level-name banner. Reads GameState once in
 ## _ready, then updates only from Events. Values "pop" when they change.
+## Hosts the on-screen TouchControls (layer 11) and makes room for them while they show:
+## the top bar ends before the pause button and prompts rise above the bottom buttons.
 
 const LAYER: int = 10
 const POPUP_RISE: float = 16.0
 const POPUP_TIME: float = 0.7
 const BANNER_HOLD: float = 1.3
+const BAR_MARGIN: float = 4.0
+const PROMPT_TOP: float = -40.0
+const PROMPT_BOTTOM: float = -8.0
+
+## The on-screen controls hosted by the HUD (always present; hidden unless touch is used).
+var touch_controls: TouchControls
 
 var _root: Control
 var _lives_label: Label
@@ -21,6 +29,8 @@ var _prompt_panel: PanelContainer
 var _prompt_label: Label
 var _banner: Label
 var _popup_layer: Control
+var _bar_margin: MarginContainer
+var _prompt_area: Control
 var _prompt_template: String = ""
 var _time_warning: bool = false
 var _prompt_tween: Tween
@@ -32,6 +42,7 @@ func _ready() -> void:
 	_build()
 	_read_initial_state()
 	_connect_events()
+	_add_touch_controls()
 
 
 func _build() -> void:
@@ -45,8 +56,9 @@ func _build() -> void:
 	margin.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for side: StringName in [&"margin_left", &"margin_right", &"margin_top"]:
-		margin.add_theme_constant_override(side, 4)
+		margin.add_theme_constant_override(side, int(BAR_MARGIN))
 	_root.add_child(margin)
+	_bar_margin = margin
 	var bar := HBoxContainer.new()
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bar.add_theme_constant_override(&"separation", 6)
@@ -84,10 +96,11 @@ func _build() -> void:
 
 	var prompt_area := CenterContainer.new()
 	prompt_area.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	prompt_area.offset_top = -40.0
-	prompt_area.offset_bottom = -8.0
+	prompt_area.offset_top = PROMPT_TOP
+	prompt_area.offset_bottom = PROMPT_BOTTOM
 	prompt_area.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(prompt_area)
+	_prompt_area = prompt_area
 	_prompt_panel = PanelContainer.new()
 	_prompt_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_prompt_panel.visible = false
@@ -109,6 +122,27 @@ func _build() -> void:
 	_popup_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_popup_layer.theme = UiTheme.get_theme(Settings.high_contrast)
 	add_child(_popup_layer)
+
+
+func _add_touch_controls() -> void:
+	touch_controls = TouchControls.new()
+	touch_controls.name = "TouchControls"
+	touch_controls.layout_changed.connect(_on_touch_layout_changed)
+	add_child(touch_controls)
+
+
+## Keeps the HUD clear of the touch buttons (offsets are in the UiScaler-scaled root's units).
+func _on_touch_layout_changed(shown: bool, pad_top: float, pause_rect: Rect2) -> void:
+	var factor := maxf(0.1, _root.scale.x)
+	var view := get_viewport().get_visible_rect().size
+	var right := BAR_MARGIN
+	var bottom := PROMPT_BOTTOM
+	if shown:
+		right = maxf(BAR_MARGIN, (view.x - pause_rect.position.x) / factor)
+		bottom = minf(PROMPT_BOTTOM, -(view.y - pad_top) / factor - 2.0)
+	_bar_margin.add_theme_constant_override(&"margin_right", roundi(right))
+	_prompt_area.offset_bottom = bottom
+	_prompt_area.offset_top = bottom + (PROMPT_TOP - PROMPT_BOTTOM)
 
 
 func _add_counter(row: HBoxContainer, icon_id: StringName, tooltip: String) -> Label:

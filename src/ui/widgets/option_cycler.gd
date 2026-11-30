@@ -1,7 +1,8 @@
 class_name OptionCycler
 extends Button
 ## Gamepad-friendly option picker shown as "< 100% >". Left/right (ui_left/ui_right)
-## step through options while focused; accept / click cycles forward.
+## step through options while focused; accept cycles forward. A click or tap on the left
+## third (the "<" arrow) steps back, anywhere else steps forward.
 
 signal option_changed(index: int)
 
@@ -37,7 +38,19 @@ func step(direction: int) -> void:
 	option_changed.emit(selected)
 
 
+## Pure rule: a press at local x on a button width wide steps back on the left third.
+static func click_direction(x: float, width: float) -> int:
+	return -1 if width > 0.0 and x < width / 3.0 else 1
+
+
 func _gui_input(event: InputEvent) -> void:
+	var click := event as InputEventMouseButton
+	if click != null and click.button_index == MOUSE_BUTTON_LEFT and click.pressed:
+		if click_direction(click.position.x, size.x) < 0 and not disabled:
+			grab_focus()
+			step(-1)
+			accept_event()
+			return
 	if event.is_action_pressed(InputActions.UI_LEFT, true):
 		step(-1)
 		accept_event()

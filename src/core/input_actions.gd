@@ -4,7 +4,8 @@ extends RefCounted
 ## Default bindings live in project.godot; remaps are persisted by the Settings autoload.
 
 ## Device kinds reported by the InputDevice autoload and Events.input_device_changed.
-enum Device { KEYBOARD = 0, GAMEPAD = 1 }
+## TOUCH = a touchscreen driving the on-screen controls (src/ui/touch); never remappable.
+enum Device { KEYBOARD = 0, GAMEPAD = 1, TOUCH = 2 }
 
 const MOVE_LEFT: StringName = &"move_left"
 const MOVE_RIGHT: StringName = &"move_right"
@@ -33,6 +34,18 @@ const REMAPPABLE: Array[StringName] = [
 	PAUSE,
 ]
 
+## Prompt labels for the on-screen touch buttons (ASCII only: the pixel font has no arrows).
+const _TOUCH_LABELS: Dictionary = {
+	&"move_left": "<",
+	&"move_right": ">",
+	&"move_down": "v",
+	&"jump": "JUMP",
+	&"run_action": "RUN",
+	&"pause": "PAUSE",
+	&"ui_accept": "Tap",
+	&"ui_cancel": "Back",
+}
+
 const _DISPLAY_NAMES: Dictionary = {
 	&"move_left": "Move Left",
 	&"move_right": "Move Right",
@@ -54,3 +67,9 @@ static func get_display_name(action: StringName) -> String:
 		if not text.is_empty():
 			return text
 	return String(action).capitalize()
+
+
+## Label of an action's on-screen touch button ("JUMP", "<"), or "" when it has none.
+static func get_touch_label(action: StringName) -> String:
+	var value: Variant = _TOUCH_LABELS.get(action, "")
+	return value if value is String else ""

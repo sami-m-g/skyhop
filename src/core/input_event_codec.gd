@@ -125,8 +125,10 @@ static func events_equal(a: InputEvent, b: InputEvent) -> bool:
 
 
 ## Which device an event belongs to (InputActions.Device), or -1 if irrelevant
-## (mouse motion, small stick drift, unsupported types).
+## (mouse motion, small stick drift, unsupported types). Screen touches and drags are TOUCH.
 static func device_of(event: InputEvent) -> int:
+	if event is InputEventScreenTouch or event is InputEventScreenDrag:
+		return InputActions.Device.TOUCH
 	if event is InputEventKey or event is InputEventMouseButton:
 		return InputActions.Device.KEYBOARD
 	if event is InputEventJoypadButton:

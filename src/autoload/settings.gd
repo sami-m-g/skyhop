@@ -3,22 +3,34 @@ extends Node
 ## Persisted to user://settings.json and applied live. Every property setter applies the
 ## value, emits Events.settings_changed(<property name>) and schedules a save.
 ##
-## File format (version 2):
-##   {"version": 2,
+## File format (version 3):
+##   {"version": 3,
 ##    "audio": {"master_volume": 1.0, "music_volume": 0.7, "sfx_volume": 0.9},
 ##    "display": {"fullscreen": false, "vsync": true},
 ##    "accessibility": {"reduce_shake": false, ..., "infinite_lives": false},
+##    "touch": {"touch_controls": 0, "touch_size": 1.0, "touch_opacity": 0.7,
+##              "touch_left_handed": false},
 ##    "bindings": {"jump": [{"type": "key", ...}, {"type": "joy_button", ...}], ...}}
 ## "bindings" holds ONLY actions the player remapped; untouched actions follow the project
 ## defaults, so new default keys reach existing players (v1 stored every action).
 
-const SCHEMA_VERSION: int = 2
+const SCHEMA_VERSION: int = 3
 const DEFAULT_PATH: String = "user://settings.json"
 
 ## Allowed values for game_speed (100%, 80%, 60%), applied via Engine.time_scale.
 const GAME_SPEEDS: Array[float] = [1.0, 0.8, 0.6]
 ## Allowed values for ui_scale.
 const UI_SCALES: Array[float] = [1.0, 1.25, 1.5]
+
+## touch_controls modes: AUTO shows the on-screen controls while a touchscreen is the
+## current device; ON always shows them; OFF never does.
+const TOUCH_AUTO: int = 0
+const TOUCH_ON: int = 1
+const TOUCH_OFF: int = 2
+## Allowed values for touch_size (S / M / L), a multiplier on the button size.
+const TOUCH_SIZES: Array[float] = [0.8, 1.0, 1.25]
+## Allowed values for touch_opacity, offered by the settings menu.
+const TOUCH_OPACITIES: Array[float] = [0.4, 0.55, 0.7, 0.85, 1.0]
 
 const AUDIO_KEYS: Array[StringName] = [&"master_volume", &"music_volume", &"sfx_volume"]
 const DISPLAY_KEYS: Array[StringName] = [&"fullscreen", &"vsync"]
@@ -30,6 +42,12 @@ const ACCESSIBILITY_KEYS: Array[StringName] = [
 	&"high_contrast",
 	&"jump_toggle_mode",
 	&"infinite_lives",
+]
+const TOUCH_KEYS: Array[StringName] = [
+	&"touch_controls",
+	&"touch_size",
+	&"touch_opacity",
+	&"touch_left_handed",
 ]
 
 ## Default value for every setting key above.
@@ -46,6 +64,10 @@ const DEFAULTS: Dictionary = {
 	&"high_contrast": false,
 	&"jump_toggle_mode": false,
 	&"infinite_lives": false,
+	&"touch_controls": TOUCH_AUTO,
+	&"touch_size": 1.0,
+	&"touch_opacity": 0.7,
+	&"touch_left_handed": false,
 }
 
 const KEY_ALL: StringName = &"all"
@@ -111,6 +133,28 @@ var infinite_lives: bool = false:
 	set(value):
 		infinite_lives = value
 		_changed(&"infinite_lives")
+
+# --- Touch (on-screen controls, src/ui/touch) ---
+## TOUCH_AUTO, TOUCH_ON or TOUCH_OFF.
+var touch_controls: int = TOUCH_AUTO:
+	set(value):
+		touch_controls = clampi(value, TOUCH_AUTO, TOUCH_OFF)
+		_changed(&"touch_controls")
+## One of TOUCH_SIZES: multiplier on the on-screen button size.
+var touch_size: float = 1.0:
+	set(value):
+		touch_size = clampf(value, 0.6, 1.5)
+		_changed(&"touch_size")
+## Opacity of the on-screen buttons (pressed buttons are always fully opaque).
+var touch_opacity: float = 0.7:
+	set(value):
+		touch_opacity = clampf(value, 0.2, 1.0)
+		_changed(&"touch_opacity")
+## Mirrors the layout: jump and run on the left, movement on the right.
+var touch_left_handed: bool = false:
+	set(value):
+		touch_left_handed = value
+		_changed(&"touch_left_handed")
 
 ## When false, changes are not written to disk (tests).
 var autosave: bool = true
@@ -184,6 +228,9 @@ func to_dict() -> Dictionary:
 	var accessibility := {}
 	for key: StringName in ACCESSIBILITY_KEYS:
 		accessibility[String(key)] = get(key)
+	var touch := {}
+	for key: StringName in TOUCH_KEYS:
+		touch[String(key)] = get(key)
 	var bindings := {}
 	for action: StringName in InputActions.REMAPPABLE:
 		var events := _encode_events(get_events(action))
@@ -194,6 +241,7 @@ func to_dict() -> Dictionary:
 		"audio": audio,
 		"display": display,
 		"accessibility": accessibility,
+		"touch": touch,
 		"bindings": bindings,
 	}
 
@@ -206,6 +254,7 @@ func from_dict(raw: Dictionary) -> void:
 		JsonUtil.get_dict(source, "audio"),
 		JsonUtil.get_dict(source, "display"),
 		JsonUtil.get_dict(source, "accessibility"),
+		JsonUtil.get_dict(source, "touch"),
 	]
 	for key: StringName in DEFAULTS:
 		var fallback: Variant = DEFAULTS[key]
@@ -214,6 +263,11 @@ func from_dict(raw: Dictionary) -> void:
 			if section.has(String(key)):
 				value = section[String(key)]
 		if fallback is bool and not (value is bool):
+			value = fallback
+		elif fallback is int and value is float:
+			var as_float: float = value  # JSON numbers come back as floats
+			value = roundi(as_float)
+		elif fallback is int and not (value is int):
 			value = fallback
 		elif fallback is float and value is int:
 			var as_int: int = value
@@ -363,6 +417,9 @@ func _migrate(raw: Dictionary) -> Dictionary:
 	var version := JsonUtil.get_int(out, "version", 1)
 	if version < 2:
 		out["bindings"] = _drop_stale_default_bindings(JsonUtil.get_dict(out, "bindings"))
+	if version < 3:
+		# v3 adds the "touch" section. Older files never had one: start from defaults.
+		out["touch"] = {}
 	out["version"] = SCHEMA_VERSION
 	return out
 

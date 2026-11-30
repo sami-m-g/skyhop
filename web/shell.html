@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<!-- Skyhop web shell (export_presets.cfg: html/custom_html_shell). Based on the
+		     Godot 4.7 default shell; keeps its $GODOT_* placeholders. The loading-screen logo
+		     is an inline data URI refreshed by tools/art/gen_icon.py (make assets). -->
+		<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+		<meta name="theme-color" content="#549ed9">
+		<meta name="color-scheme" content="dark">
+		<meta name="mobile-web-app-capable" content="yes">
+		<meta name="apple-mobile-web-app-capable" content="yes">
+		<meta name="apple-mobile-web-app-title" content="Skyhop">
+		<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+		<meta name="format-detection" content="telephone=no">
+		<meta name="description" content="Skyhop: an original pixel-art platformer. Pip hops across the sky islands.">
+		<title>$GODOT_PROJECT_NAME</title>
+		<style>
+:root {
+	--sky-0: #3f7fc9;
+	--sky-1: #549ed9;
+	--sky-2: #8cc8ee;
+	--ink: #4a2a33;
+	--parchment: #fff3dc;
+	--gold: #ffb833;
+	--wood: #d39a55;
+	--px: 3px; /* one art pixel on the loading screen; set from JS */
+}
+
+html, body, #canvas {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+html, body {
+	width: 100%;
+	height: 100%;
+	background-color: #000;
+	overflow: hidden;
+	overscroll-behavior: none;
+}
+
+body {
+	position: fixed;
+	inset: 0;
+	color: var(--parchment);
+	touch-action: none;
+	-webkit-touch-callout: none;
+	-webkit-user-select: none;
+	user-select: none;
+	-webkit-tap-highlight-color: transparent;
+	-webkit-text-size-adjust: none;
+	text-size-adjust: none;
+	font: 700 15px/1.35 ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+#canvas {
+	display: block;
+	position: fixed;
+	left: 0;
+	top: 0;
+	background-color: #000;
+	touch-action: none;
+	outline: none;
+}
+
+#canvas:focus {
+	outline: none;
+}
+
+/* ---------- loading screen ---------- */
+#status {
+	position: fixed;
+	inset: 0;
+	z-index: 1;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	gap: calc(var(--px) * 6);
+	padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+	background: linear-gradient(var(--sky-0) 0 22%, var(--sky-1) 22% 52%, var(--sky-2) 52% 100%);
+	transition: opacity 0.35s ease-out;
+	overflow: hidden;
+}
+
+#status.done {
+	opacity: 0;
+	pointer-events: none;
+}
+
+/* Ground strip: grass lip over soil, all hard pixel edges. */
+#status::after {
+	content: "";
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	height: calc(var(--px) * 14);
+	background: linear-gradient(#9ad14b 0 calc(var(--px) * 2), #4f9a3a calc(var(--px) * 2) calc(var(--px) * 4), #7a4a2f calc(var(--px) * 4) 100%);
+}
+
+.cloud {
+	position: absolute;
+	width: calc(var(--px) * 24);
+	height: calc(var(--px) * 6);
+	background: #fff3dc;
+	box-shadow:
+		calc(var(--px) * 4) calc(var(--px) * -3) 0 calc(var(--px) * -1) #fff3dc,
+		calc(var(--px) * 12) calc(var(--px) * -5) 0 calc(var(--px) * -1) #fff3dc,
+		0 var(--px) 0 0 #d6e4f0;
+	opacity: 0.9;
+	animation: drift 40s linear infinite;
+}
+
+.cloud.c1 { top: 16%; left: -30%; }
+.cloud.c2 { top: 34%; left: -30%; animation-duration: 55s; animation-delay: -30s; }
+.cloud.c3 { top: 8%; left: -30%; animation-duration: 70s; animation-delay: -12s; }
+
+@keyframes drift {
+	to { transform: translateX(160vw); }
+}
+
+#sh-logo {
+	width: calc(var(--px) * 106);
+	height: calc(var(--px) * 34);
+	image-rendering: pixelated;
+	image-rendering: crisp-edges;
+	animation: bob 2.2s ease-in-out infinite;
+	position: relative;
+	z-index: 1;
+}
+
+@keyframes bob {
+	50% { transform: translateY(calc(var(--px) * -3)); }
+}
+
+#sh-loading, #sh-notice {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: calc(var(--px) * 3);
+}
+
+#sh-bar {
+	box-sizing: border-box;
+	width: min(70vw, calc(var(--px) * 110));
+	height: calc(var(--px) * 7);
+	padding: var(--px);
+	background: var(--parchment);
+	border: var(--px) solid var(--ink);
+	box-shadow: 0 var(--px) 0 0 rgba(74, 42, 51, 0.5);
+}
+
+#sh-fill {
+	height: 100%;
+	width: 0%;
+	background: linear-gradient(var(--gold) 0 60%, #e08a1e 60% 100%);
+	transition: width 0.15s linear;
+}
+
+#sh-bar.indeterminate #sh-fill {
+	width: 30%;
+	animation: sweep 1.1s steps(12) infinite alternate;
+}
+
+@keyframes sweep {
+	from { transform: translateX(0); }
+	to { transform: translateX(233%); }
+}
+
+.sh-text {
+	margin: 0;
+	text-align: center;
+	color: var(--parchment);
+	text-shadow: 0 2px 0 var(--ink), 2px 0 0 var(--ink), -2px 0 0 var(--ink), 0 -2px 0 var(--ink);
+	letter-spacing: 0.04em;
+}
+
+#sh-hint {
+	display: none;
+	font-size: 13px;
+	opacity: 0.95;
+}
+
+/* Phones held upright while loading: tell them early that Skyhop plays sideways. */
+@media (orientation: portrait) and (pointer: coarse) {
+	#sh-hint { display: block; }
+}
+
+#sh-notice {
+	display: none;
+	box-sizing: border-box;
+	max-width: min(92vw, 34rem);
+	padding: 1rem 1.25rem;
+	background: var(--parchment);
+	color: var(--ink);
+	border: var(--px) solid var(--ink);
+	box-shadow: 0 var(--px) 0 0 rgba(74, 42, 51, 0.5);
+	text-align: center;
+	-webkit-user-select: text;
+	user-select: text;
+}
+
+#sh-notice h1 {
+	margin: 0;
+	font-size: 18px;
+}
+
+#sh-notice p {
+	margin: 0;
+	font-weight: 400;
+}
+
+#sh-notice details {
+	font-weight: 400;
+	font-size: 12px;
+	max-width: 100%;
+	overflow-wrap: anywhere;
+}
+
+#sh-retry {
+	font: inherit;
+	color: var(--ink);
+	background: var(--gold);
+	border: var(--px) solid var(--ink);
+	padding: 0.4rem 1.4rem;
+	cursor: pointer;
+	touch-action: manipulation;
+}
+
+#status.error #sh-loading { display: none; }
+#status.error #sh-notice { display: flex; }
+		</style>
+		$GODOT_HEAD_INCLUDE
+	</head>
+	<body>
+		<canvas id="canvas">
+			Your browser does not support the canvas tag.
+		</canvas>
+
+		<noscript>
+			<p class="sh-text" style="position:fixed;inset:0;display:grid;place-items:center;background:#549ed9">
+				Skyhop needs JavaScript to run.
+			</p>
+		</noscript>
+
+		<div id="status" role="status" aria-live="polite">
+			<div class="cloud c1"></div>
+			<div class="cloud c2"></div>
+			<div class="cloud c3"></div>
+			<img id="sh-logo" alt="Skyhop" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGoAAAAiCAYAAAC3KkyWAAAFN0lEQVR42u1aPWgbSRR+a3SBQ4VxkGO8whxBfXThrsi1zsEF7BDszmA15opAqsRwlQvXgZwrw0FMGqm2C8VgFZab/JAi+OTyggkmaE1OwScVcjg7sFfIM56ZfW9+VitfSPYDIWl39Pbt97335s2sAFKkSJHiwuHnCqGfK4S2x/tBGCxH7A2lEtiJ9PjVDbhTuQqiKH6uEN6pXIXHr25AomKNzkAqVEw8ffMeXuwNcbGYSC/2huDpm/eJZVJ42gi7x2MQnjZCMbO8zzWCsePBh30vzrikfBr9rQAAAK2H+73AF74nec3wtBF63xQle5n/i2jTmObhunQ8Pz6LXosal4QPkWMPIVQFGkhgtDYihzKDygod0YwgoxiKw36uEF7P34LNxqonkayMmyreC3ebW1Zi2waEKMgoFMKks0iE5y97TkK5TJCo0wSBnCDhfOXnZ9KYSnERZl5WINv9g4/Pj8/CbnNLFhqxYfIBAGCzseq5jKE6vkGWW6NQogNqxGHIj8+CnyuEqrPd7F1ONACATqRauyPZrLU7AD/Nw3zjUW9sa4OLZWsD86GfMi5xcT96/7al1SnYKaEiZQmpl1j5oMRCS40FwVys4mJPrO0FAKie+7W9cG7jwQhpI4m51sQFO49xYBPoOrG1GdU8XIfu8ZgUiVhZwaJdLG8AALBXlW+IILh+ciTZrp8cweSly4JYT3q/FX5vsoH5wHyTol04r477a/85QIvmgXOgC1jLYNdVJ6tmgox6Fu2tDagUFyOnsy+nnES6nr/F33ebW7RYAFBd+Qiddz5pg/RBhSJ8NGANPAgcUAErll9twAtiTxXvheIcqRfqLNJq7SFtaeKfdXAkOPiw7/m5QiiKNY9dX2PDRRTmmysP3C+elVXtNUwBL2afKBYplBiJ5YM1tG3l0e6A2/e/Bbj5CGrf/UoSzJxTxcKIthYpJkQesPI6eemynSEupI3Yll1fRSkzsL2gnRRLAulY9LIsmv/9H36ufPAEFV9qmxWxgp2slUh8nYX4ECk7zCcDqisfoX7yr3Q9Vp5NWSmKjc2j6rRgLRQ2J+gMYaQHO6dRmw9GYPL2370DOyVpbcQWslTbSrW6VDaSPqhVQRljgng9Npf2sxGATQsAbfudifP5ZwQ9L0XiWcbpVvXcZvUKFytYksXqF5TQsWGIcixz49g8F4heZqBCSd0WBTE7AOD1ypzWP8kmIZZpHfb6z099iYS371l6AarJNl3mmqaAKMzrwAxdztb4/ENlx6TGMEaqKtbwRNAbOz1HtqX9APNBLF27zS2t+BhYmbbdebApv+ZgIp5HNQ/XIVgqQbBUgvLBGtRPjiIvJqQrmCOqw9Xpuchem4rOO196DRr16hX++YfvM3x+iew3CoER1y/GK9XBkl3f8MQnKdojdXV6LkIiwFvlu4i3kYUsNsZ5DaKBzj6bX3RjqMyneBDXh64ZY1piZNQnjPlrZai1O/AL+NxBVRSMDHRTlXCGt7XtwWaEjbCmMYwLAIDhiQDlguLApvzaNkeZ6LP6csTBJKPc1G7HjcaBlD6lqaL4EDlIwkdsjs7wf72MzkD3eIzvbpd+3HQSAdtUTZJ41g1S81dc+9QYtUy7NAJixpjKL7g8j+o9UVzmz+pZtNtsj4g3Km6qbjZWPR2pcYiP82ynHx/EXREdHxgH/VQcc3t+tiGoOuiyWh80El/UWgjOdsLjNgJJQHvTcaP9osm8CLhyEflfByKqC09ekg5+iQK58oFxQP0mUaFSDE7cryGwU6RIkSLFl4//AF0McvA9d5BDAAAAAElFTkSuQmCC">
+			<div id="sh-loading">
+				<div id="sh-bar" class="indeterminate" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"><div id="sh-fill"></div></div>
+				<p id="sh-label" class="sh-text">Loading...</p>
+				<p id="sh-hint" class="sh-text">Turn your phone sideways to play</p>
+			</div>
+			<div id="sh-notice" role="alert">
+				<h1>Skyhop couldn't start</h1>
+				<p id="sh-message">Something went wrong while loading the game.</p>
+				<details><summary>Details</summary><pre id="sh-details" style="white-space:pre-wrap;margin:0.5rem 0 0"></pre></details>
+				<button id="sh-retry" type="button">Try again</button>
+			</div>
+		</div>
+
+		<script src="$GODOT_URL"></script>
+		<script>
+const GODOT_CONFIG = $GODOT_CONFIG;
+const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
+
+// Local dev (the live-reload server on localhost) must never be served stale files from the
+// PWA cache, so the service worker is skipped there unless the URL has ?pwa=1.
+const IS_DEV_HOST = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)
+	&& !/[?&]pwa=1(&|$)/.test(location.search);
+if (IS_DEV_HOST && GODOT_CONFIG['serviceWorker']) {
+	GODOT_CONFIG['serviceWorker'] = '';
+	if ('serviceWorker' in navigator) {
+		navigator.serviceWorker.getRegistrations()
+			.then((regs) => regs.forEach((reg) => reg.unregister()))
+			.catch(() => {});
+	}
+}
+
+const engine = new Engine(GODOT_CONFIG);
+
+(function () {
+	const status = document.getElementById('status');
+	const bar = document.getElementById('sh-bar');
+	const fill = document.getElementById('sh-fill');
+	const label = document.getElementById('sh-label');
+	const message = document.getElementById('sh-message');
+	const details = document.getElementById('sh-details');
+
+	// No pinch / double-tap zoom or long-press menus (iOS ignores user-scalable=no).
+	const block = (e) => e.preventDefault();
+	document.addEventListener('gesturestart', block, { passive: false });
+	document.addEventListener('dblclick', block, { passive: false });
+	document.addEventListener('contextmenu', block);
+	document.getElementById('sh-retry').addEventListener('click', () => window.location.reload());
+
+	// Integer pixel scale for the loading-screen art (logo is 106x34 art pixels).
+	function fitPixels() {
+		const s = Math.max(1, Math.floor(Math.min(window.innerWidth * 0.8 / 106, window.innerHeight * 0.32 / 34)));
+		document.documentElement.style.setProperty('--px', s + 'px');
+	}
+	fitPixels();
+	window.addEventListener('resize', fitPixels);
+
+	let initializing = true;
+
+	function setProgress(current, total) {
+		if (current > 0 && total > 0) {
+			const pct = Math.min(100, Math.floor((current / total) * 100));
+			bar.classList.remove('indeterminate');
+			bar.setAttribute('aria-valuenow', String(pct));
+			fill.style.width = pct + '%';
+			label.textContent = 'Loading... ' + pct + '%';
+		} else {
+			bar.classList.add('indeterminate');
+			bar.removeAttribute('aria-valuenow');
+			label.textContent = 'Loading...';
+		}
+	}
+
+	function hideStatus() {
+		if (!initializing) {
+			return;
+		}
+		initializing = false;
+		window.removeEventListener('resize', fitPixels);
+		status.classList.add('done');
+		setTimeout(() => status.remove(), 400);
+	}
+
+	function showError(friendly, err) {
+		console.error(err);
+		let text = 'An unknown error occurred.';
+		if (err instanceof Error) {
+			text = err.message;
+		} else if (typeof err === 'string') {
+			text = err;
+		}
+		message.textContent = friendly;
+		details.textContent = text;
+		status.classList.add('error');
+		initializing = false;
+	}
+
+	// A new build was cached by the service worker while the previous one was running:
+	// switch to it now, while nothing is playing yet, instead of running stale files.
+	function applyPendingUpdate() {
+		if (!GODOT_CONFIG['serviceWorker'] || !('serviceWorker' in navigator)) {
+			return Promise.resolve(false);
+		}
+		const check = navigator.serviceWorker.getRegistration().then((reg) => {
+			if (reg && reg.waiting) {
+				reg.waiting.postMessage('update');
+				return true;
+			}
+			return false;
+		});
+		const timeout = new Promise((resolve) => setTimeout(() => resolve(false), 1500));
+		return Promise.race([check, timeout]).catch(() => false);
+	}
+
+	const missing = Engine.getMissingFeatures({
+		threads: GODOT_THREADS_ENABLED,
+	});
+	if (missing.length !== 0) {
+		showError(
+			'Your browser is missing features Skyhop needs (it uses WebGL 2). '
+				+ 'Try an up-to-date Chrome, Firefox, Edge or Safari.',
+			missing.join('\n'),
+		);
+		return;
+	}
+
+	applyPendingUpdate().then((updating) => {
+		if (updating) {
+			label.textContent = 'Updating...';
+			// The worker reloads the page itself; this is the fallback.
+			setTimeout(() => window.location.reload(), 3000);
+			return;
+		}
+		engine.startGame({
+			'onProgress': setProgress,
+		}).then(hideStatus, (err) => {
+			showError('Check your connection and try again. If it keeps happening, try another browser.', err);
+		});
+	});
+}());
+		</script>
+	</body>
+</html>

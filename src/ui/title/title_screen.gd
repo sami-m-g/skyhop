@@ -1,7 +1,9 @@
 class_name TitleScreen
 extends Control
-## Main menu: animated Skyhop logo, Play / Level Select / Settings / Quit.
-## Quit is hidden on web builds. Focus lands on Play whenever the menu is shown.
+## Main menu: animated Skyhop logo, Play / Level Select / Settings / Fullscreen / Quit.
+## Quit is hidden on web builds. Fullscreen shows only in browsers that can fullscreen the
+## game canvas (not iPhone Safari, nor an installed PWA already running fullscreen).
+## Focus lands on Play whenever the menu is shown.
 
 const BOB_HEIGHT: float = 3.0
 const BOB_TIME: float = 1.1
@@ -10,6 +12,7 @@ var _menu: VBoxContainer
 var _buttons: Array[Control] = []
 var _play_button: Button
 var _settings_button: Button
+var _fullscreen_button: Button
 var _logo: Control
 var _last_focused: Control
 
@@ -17,6 +20,7 @@ var _last_focused: Control
 func _ready() -> void:
 	UiKit.setup_root(self)
 	_build()
+	set_process(_fullscreen_button != null)
 	AudioService.play_music(&"title")
 	_start_animations()
 	visibility_changed.connect(_on_visibility_changed)
@@ -58,6 +62,10 @@ func _build() -> void:
 	_menu.add_child(UiKit.make_button("Level Select", _on_level_select_pressed))
 	_settings_button = UiKit.make_button("Settings", _on_settings_pressed)
 	_menu.add_child(_settings_button)
+	if web_fullscreen_supported():
+		_fullscreen_button = UiKit.make_button("", _on_fullscreen_pressed)
+		_menu.add_child(_fullscreen_button)
+		_update_fullscreen_label()
 	var quit := UiKit.make_button("Quit", _on_quit_pressed, UiKit.SFX_BACK)
 	quit.visible = not OS.has_feature("web")
 	_menu.add_child(quit)
@@ -81,6 +89,30 @@ func _build() -> void:
 	hint.template = "{ui_accept} Select"
 
 
+## True in browsers where the canvas can go fullscreen. iPhone Safari can't, and an installed
+## PWA in fullscreen display mode already is.
+static func web_fullscreen_supported() -> bool:
+	if not OS.has_feature("web") or OS.has_feature("web_ios"):
+		return false
+	var supported: Variant = JavaScriptBridge.eval(
+		(
+			"!!(document.fullscreenEnabled || document.webkitFullscreenEnabled)"
+			+ " && !matchMedia('(display-mode: fullscreen)').matches"
+		),
+		true
+	)
+	# Web booleans can come back as int 1 / 0.
+	return str(supported) in ["true", "1"]
+
+
+static func _is_fullscreen() -> bool:
+	var mode := DisplayServer.window_get_mode()
+	return (
+		mode == DisplayServer.WINDOW_MODE_FULLSCREEN
+		or mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
+	)
+
+
 ## Swaps the text logo for the generated pixel-art logo (ui_logo) at 2x, when it exists.
 func _use_logo_art(holder: Control) -> void:
 	if not ArtRegistry.has_manifest_sprite(&"ui_logo"):
@@ -96,6 +128,11 @@ func _use_logo_art(holder: Control) -> void:
 	_logo.queue_free()
 	_logo = art
 	holder.add_child(art)
+
+
+func _process(_delta: float) -> void:
+	# Polled: the player can also leave fullscreen with Esc or a browser gesture.
+	_update_fullscreen_label()
 
 
 func _start_animations() -> void:
@@ -146,6 +183,23 @@ func _on_settings_pressed() -> void:
 func _on_settings_closed() -> void:
 	_menu.visible = true
 	_focus_default()
+
+
+## Web only (desktop builds use Settings > Video). Must run from the button press: browsers
+## only allow fullscreen right after a user gesture.
+func _on_fullscreen_pressed() -> void:
+	if _is_fullscreen():
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	else:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+
+
+func _update_fullscreen_label() -> void:
+	if _fullscreen_button == null:
+		return
+	var text := "Exit Fullscreen" if _is_fullscreen() else "Fullscreen"
+	if _fullscreen_button.text != text:
+		_fullscreen_button.text = text
 
 
 func _on_quit_pressed() -> void:

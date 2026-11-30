@@ -26,9 +26,16 @@ warning. Use tabs, lines of 100 chars or fewer, and gdlint naming.
 - Main scene: `res://src/ui/title/title_screen.tscn`
 - Viewport 384x216, window 1152x648. Stretch mode `canvas_items`, aspect `keep`, scale mode
   `integer`, nearest filter, GL Compatibility renderer.
+- On phones and tablets (`Handheld.detect()`, also behind `RotateOverlay.is_handheld()` and
+  `InputDevice.is_mobile_platform()`), RotateOverlay switches the root
+  window to fractional scaling, and to aspect `expand` while its portrait card is shown.
+- Web export: custom shell `web/shell.html` (keeps Godot's `$GODOT_*` placeholders and a
+  `</body>` tag for the dev server), PWA on (offline page `web/offline.html`, landscape,
+  fullscreen, icons from `tools/art/gen_icon.py`), cross-origin isolation **off**, threads
+  off.
 - Audio buses `Master`, `Music`, and `SFX` are created at runtime by AudioService.
 - Autoload order: Events, AudioService, Settings, InputDevice, TimeScale, SaveService,
-  GameState, ArtRegistry, SceneRouter, DebugOverlay.
+  GameState, ArtRegistry, SceneRouter, DebugOverlay, RotateOverlay.
 
 ### Canvas layer numbers (use these)
 | Layer | Owner |
@@ -36,10 +43,12 @@ warning. Use tabs, lines of 100 chars or fewer, and gdlint naming.
 | -10 | level parallax/background (optional) |
 | 5 | PostFx grade/vignette (`PostFx.LAYER`, multiplies the layers below it) |
 | 10 | HUD |
+| 11 | TouchControls (hosted by the HUD) |
 | 50 | pause menu |
 | 60 | results overlay (level_complete) |
 | 70 | settings menu when opened as an overlay |
 | 126 | PlayerDebugOverlay (added by Level) |
+| 120 | RotateOverlay "Rotate your device" card (autoload, phones and tablets only) |
 | 127 | DebugOverlay (autoload) |
 | 128 | SceneRouter fade (autoload) |
 
@@ -49,7 +58,7 @@ warning. Use tabs, lines of 100 chars or fewer, and gdlint naming.
 
 ### InputActions (`res://src/core/input_actions.gd`)
 ```
-enum Device { KEYBOARD = 0, GAMEPAD = 1 }
+enum Device { KEYBOARD = 0, GAMEPAD = 1, TOUCH = 2 }  # TOUCH: on-screen controls, never remapped
 const MOVE_LEFT := &"move_left"      # A / Left / D-Pad Left / Left Stick
 const MOVE_RIGHT := &"move_right"    # D / Right / D-Pad Right / Left Stick
 const MOVE_DOWN := &"move_down"      # S / Down / D-Pad Down / Left Stick Down
@@ -172,6 +181,10 @@ own `_physics_process`, then `move_and_slide()`, so the order stays deterministi
 - `InputEventCodec`: `event_to_dict(e) -> Dictionary`, `dict_to_event(d) -> InputEvent`,
   `normalize(e)`, `events_equal(a, b) -> bool`, `device_of(e) -> int` (-1 = ignore),
   `event_to_text(e) -> String` (e.g. "Space", "A", "D-Pad Left").
+- `Handheld` (`handheld.gd`): the single phone/tablet rule. `detect() -> bool` (native
+  mobile, or a touch browser on Android / iOS / iPadOS; iPadOS reports a Mac user agent, so
+  `web_macos` + touchscreen counts) and the pure `is_handheld_web(android, ios, macos,
+  touchscreen) -> bool`. Touch laptops on Windows, Linux and ChromeOS count as desktop.
 - `LevelData`, `LevelLegend`, `LevelCatalog`, `LevelResult` are covered in section 8.
 
 ---
@@ -287,6 +300,14 @@ var ui_scale: float = 1.0        # use the UiScaler component
 var high_contrast: bool = false  # use the HighContrastOutline component; HUD uses high-contrast palette
 var jump_toggle_mode: bool = false # tap = full jump; press jump again while rising to cut it
 var infinite_lives: bool = false # handled inside GameState.lose_life
+# Touch section (schema v3, "touch" in the file; v2 files migrate to these defaults)
+const TOUCH_AUTO := 0; const TOUCH_ON := 1; const TOUCH_OFF := 2
+const TOUCH_SIZES: Array[float] = [0.8, 1.0, 1.25]   # S / M / L
+const TOUCH_OPACITIES: Array[float] = [0.4, 0.55, 0.7, 0.85, 1.0]
+var touch_controls: int = TOUCH_AUTO  # AUTO = shown while InputDevice is TOUCH
+var touch_size: float = 1.0
+var touch_opacity: float = 0.7        # idle buttons; pressed buttons are opaque
+var touch_left_handed: bool = false   # Jump/Run on the left, movement on the right
 var autosave: bool = true
 func load_settings(path: String = "") -> void
 func save_settings(path: String = "") -> bool
@@ -312,12 +333,46 @@ Rebind UI flow:
 
 ### InputDevice (`res://src/autoload/input_device.gd`)
 ```
-var current: int                         # InputActions.Device
+var current: int                         # InputActions.Device (TOUCH from the start on mobile)
 func is_gamepad() -> bool
+func is_touch() -> bool
+func handle_event(event: InputEvent) -> bool            # switch on a deliberate input
+func set_device(device: int) -> void
+static func device_for_event(event: InputEvent) -> int  # -1 for touch-emulated mouse, releases
+static func is_mobile_platform() -> bool                # Handheld.detect() (iPad included)
+static func has_touchscreen() -> bool
 func get_action_label(action: StringName) -> String     # "Space" / "A"
 func format_prompt(template: String) -> String          # "Press {jump}" -> "Press [Space]"
 ```
 Re-render prompts on `Events.input_device_changed` and `Events.bindings_changed`.
+On TOUCH, tokens use the button labels from `InputActions.get_touch_label()` (`[JUMP]`,
+`[RUN]`, `[<]`, `[>]`, ASCII only) and "Press {" reads "Tap {". `InputGlyph` labels
+(menu key hints) hide themselves on TOUCH unless `hide_on_touch = false`.
+
+### Touch controls (`res://src/ui/touch/`)
+`TouchControls` (CanvasLayer 11, created by the HUD) draws Left, Right, Run/Throw, Jump
+and Pause and drives the actions with `Input.action_press/action_release` (Pause sends an
+`InputEventAction`). Pure helpers: `TouchTracker` (per-finger bookkeeping, returns
+pressed/released action deltas) and `TouchLayout` (rects, hit areas, safe area). Held
+actions are released on `game_paused`, focus loss, hiding and `_exit_tree`. It emits
+`layout_changed(shown, pad_top, pause_rect)` so the HUD can keep clear of the buttons.
+```gdscript
+signal layout_changed(shown: bool, pad_top: float, pause_rect: Rect2)
+const LAYER: int = 11
+const ACTIONS: Dictionary[StringName, StringName]   # TouchLayout id -> InputActions action
+var tracker: TouchTracker
+static func should_show(mode: int, device: int) -> bool  # Settings.TOUCH_* x Device
+func is_active() -> bool
+func refresh() -> void      # re-evaluate visibility (settings, device, paused, finished)
+func release_all() -> void  # lift every finger and release held actions
+func relayout() -> void     # recompute rects from the view, safe area and settings
+```
+Safe area: `DisplayServer.get_display_safe_area()` natively, CSS `env(safe-area-inset-*)`
+on web (needs `viewport-fit=cover`). `TouchLayout.safe_rect(view, window, insets_px,
+integer_scale)` converts window-pixel insets to view units, minus what the letterbox bars
+already cover; `integer_scale` must reflect the live `root.content_scale_stretch` (phones
+run fractional). The window size is polled, since with aspect `keep` a rotation does not
+emit `size_changed`.
 
 ### TimeScale (`res://src/autoload/time_scale.gd`)
 TimeScale is the only writer of `Engine.time_scale`. It listens to `hit_stop_requested` and
@@ -445,6 +500,9 @@ game always runs without art.
 - FX: `fx_dust, fx_sparkle, fx_leaf, fx_pollen, fx_impact, fx_glow`; extra (real art
   only, no placeholder): `fx_ring, fx_spark, fx_chunk, fx_firefly, fx_glow_small`. Each
   fx id is its own horizontal strip so particles can animate it (see `FxTextures`)
+- Touch (real art only, `manifest/touch.json`, `tools/art/gen_touch.py`):
+  `touch_plate_<d>[_pressed]` (d = 18 20 24 30 38; meta `lip`, `press_depth`),
+  `touch_icon_<left|right|jump|run>_<24|30|38>`, `touch_icon_pause_<18|20|24>`
 - UI: `ui_panel, ui_button, ui_button_focus, ui_button_pressed, ui_focus_frame,
   icon_heart, icon_coin, icon_seed, icon_timer, icon_pip`; extra (real art only):
   `ui_panel_gold, ui_hud_plate, ui_inset, ui_tab, ui_tab_selected, ui_tab_hover, ui_card,
@@ -480,6 +538,17 @@ made during a transition are ignored.
 ### DebugOverlay (autoload, F3)
 Shows FPS, time scale, device, every StateMachine as `actor: state`, and player velocity.
 Builders do nothing extra: StateMachines register themselves.
+
+### RotateOverlay (`res://src/ui/rotate_overlay.gd`, layer 120)
+Phones and tablets only. While the window is portrait and narrower than
+`MIN_PORTRAIT_WIDTH` (600 CSS px, i.e. phones; portrait tablets play letterboxed) it shows a
+full-screen "Rotate your device" card, blocks input and holds gameplay: it opens the Level's `pause_menu`
+(`open()`), or pauses the tree itself when the menu is blocked (and unpauses on landscape).
+```gdscript
+static func is_handheld() -> bool   # Handheld.detect()
+static func should_show(handheld: bool, window_size: Vector2i, pixel_ratio: float) -> bool
+func is_showing() -> bool
+```
 
 ---
 
@@ -767,9 +836,9 @@ Completion: on `Events.level_completed(result)`, wait about 2.0 s, then add a
 |---|---|---|---|
 | `title_screen.tscn` | Control (or CanvasLayer > Control) | main scene | `AudioService.play_music(&"title")`. **Play**: `GameState.new_game()`, `GameState.select_level(LevelCatalog.first_level_id())`, `SceneRouter.change_scene(ScenePaths.LEVEL)`. **Level Select**, **Settings** (overlay), **Quit** (hidden when `OS.has_feature("web")`) |
 | `level_select.tscn` | Control | Title | one button per `LevelCatalog.LEVEL_IDS`. Locked levels are disabled (`SaveService.is_level_unlocked`). Shows best time and coins. Choosing one: `GameState.new_game()`, `select_level(id)`, change to LEVEL. Back goes to TITLE |
-| `hud.tscn` | CanvasLayer (layer 10) | Level | score, coins, lives, timer, level name. Reads GameState in `_ready`, then Events. Shows prompts (`InputDevice.format_prompt`) and "+N" popups from `score_awarded`. Uses the high-contrast palette when `Settings.high_contrast` is on |
+| `hud.tscn` | CanvasLayer (layer 10) | Level | score, coins, lives, timer, level name. Reads GameState in `_ready`, then Events. Shows prompts (`InputDevice.format_prompt`) and "+N" popups from `score_awarded`. Uses the high-contrast palette when `Settings.high_contrast` is on. Hosts `TouchControls` and shifts the top bar and prompts clear of them |
 | `pause_menu.tscn` | CanvasLayer (layer 50), `process_mode = ALWAYS` | Level | Toggles on `InputActions.PAUSE`, but not during a transition, after `player_died`, or after `level_completed`. Sets `get_tree().paused` and emits `Events.game_paused`. **Resume** runs a 3-2-1 countdown (ignores time scale). **Restart**: `GameState.select_level(GameState.current_level_id)` then `SceneRouter.reload()`. **Settings** (overlay). **Quit to Title** |
-| `settings_menu.tscn` | Control, `class_name SettingsMenu`, `process_mode = ALWAYS`, `signal closed` | Title / Pause (added as a child, freed on `closed`) | Tabs Audio, Controls, Accessibility. Controls has rebinding with conflict swap, per-device columns, and "Reset to defaults" |
+| `settings_menu.tscn` | Control, `class_name SettingsMenu`, `process_mode = ALWAYS`, `signal closed` | Title / Pause (added as a child, freed on `closed`) | Tabs Audio, Controls, Accessibility, Video, Touch. Controls has rebinding with conflict swap, per-device columns, and "Reset to defaults" |
 | `level_complete.tscn` | CanvasLayer (layer 60) | Level | reads `GameState.last_result`. Tallies the time bonus (sfx `tally`). **Next** (if `next_level_id != &""`): `select_level(next)` then change to LEVEL. **Level Select**, **Title** |
 | `game_over.tscn` | Control | SceneRouter (from Level) | **Retry**: `GameState.new_game()`, `select_level(GameState.current_level_id)`, change to LEVEL. **Title** |
 

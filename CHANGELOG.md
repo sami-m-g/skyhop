@@ -7,6 +7,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (mobile support)
+- Mobile web shell: a branded loading screen (pixel logo, progress bar, friendly error
+  and offline pages), a full-bleed canvas with no pinch zoom, pull-to-refresh or
+  long-press menus, and safe-area aware layout.
+- Installable PWA (landscape, fullscreen, 144/180/512 icons) that plays offline after
+  the first load. Still single-threaded, with no cross-origin isolation headers.
+- "Rotate your device" card on phones held upright; it pauses the level and goes away in
+  landscape. Phones and tablets scale the game to the full screen height.
+- Fullscreen button on the title screen in browsers that support it (hidden on iPhone).
+- Touch controls: on-screen Left/Right, Run/Throw, Jump and Pause buttons with full
+  multitouch (hold right + run + jump), variable jump height, pressed states and generous
+  hit areas. They appear on phones and tablets or on the first touch, hide when a key or
+  gamepad is used, keep clear of notches, and release cleanly on pause and focus loss.
+- Touch prompts: tutorial signs read "Tap [JUMP]", "Walk with [<] and [>]" on touch;
+  keyboard hints in menus hide on touch, and a tap cancels a rebind capture.
+- Settings > Touch: show controls (Auto/On/Off), button size (S/M/L), opacity and a
+  left-handed layout. Settings schema v3 (v2 files migrate to the defaults).
+- iPad counts as a touch device from the first frame (one shared phone/tablet rule,
+  `Handheld`), so the controls show and keyboard hints hide before the first tap.
+- Tablets can play in portrait, letterboxed; the rotate card is now only for phones.
+- Option pickers ("< value >") step back when the left arrow is tapped or clicked.
+
+### Fixed (mobile)
+- Touch buttons now keep clear of the iPhone home indicator: the safe area used the
+  project's integer scale even though phones run fractional scaling, which hid most of the
+  bottom inset. The safe area is also re-read when the window rotates.
+
 ### Fixed (playtest)
 - Web build had no audio: the Music/SFX buses were created at runtime, which the Web
   export's sample playback never mirrors. They now ship in `default_bus_layout.tres`

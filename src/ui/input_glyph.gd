@@ -30,6 +30,13 @@ const PAD_LABELS: Dictionary[int, String] = {
 		template = value
 		refresh()
 
+## Key and button hints mean nothing on a touchscreen (menus are tapped), so by default the
+## label hides itself while InputDevice is TOUCH.
+@export var hide_on_touch: bool = true:
+	set(value):
+		hide_on_touch = value
+		refresh()
+
 
 func _ready() -> void:
 	Events.input_device_changed.connect(_on_input_changed)
@@ -42,12 +49,19 @@ func refresh() -> void:
 	if not is_inside_tree():
 		return
 	text = format(template)
+	visible = not (hide_on_touch and InputDevice.is_touch())
 
 
 ## Display text for an action's primary binding on device (-1 = current device).
 ## Falls back to the other device when the action has no binding on this one.
+## On TOUCH, actions with an on-screen button use its label ("JUMP", "<").
 static func text_for(action: StringName, device: int = -1) -> String:
 	var wanted := InputDevice.current if device < 0 else device
+	if wanted == InputActions.Device.TOUCH:
+		var touch := InputActions.get_touch_label(action)
+		if not touch.is_empty():
+			return touch
+		wanted = InputActions.Device.KEYBOARD
 	var event := Settings.get_binding(action, wanted)
 	if event == null:
 		var other := (

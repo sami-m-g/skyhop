@@ -32,6 +32,7 @@ GameState="*res://src/autoload/game_state.gd"
 ArtRegistry="*res://src/autoload/art_registry.gd"
 SceneRouter="*res://src/autoload/scene_router.gd"
 DebugOverlay="*res://src/autoload/debug_overlay.gd"
+RotateOverlay="*res://src/ui/rotate_overlay.gd"
 
 [debug]
 
@@ -51,6 +52,7 @@ window/size/window_height_override=648
 window/stretch/mode="viewport"
 window/stretch/aspect="keep"
 window/stretch/scale_mode="integer"
+window/handheld/orientation=4
 
 [gui]
 
